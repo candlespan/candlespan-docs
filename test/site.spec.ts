@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 import type axe from 'axe-core'
 import { CONTAINER } from '../analytics.ts'
-import { ADDRESS, OLDER_VERSIONS } from '../release.ts'
+import { ADDRESS, OLDER_VERSIONS, RELEASED } from '../release.ts'
 
 const AXE = createRequire(import.meta.url).resolve('axe-core/axe.min.js')
 const PATHS = ['/', '/docs/', '/docs/first-chart/', '/docs/datafeed/', '/docs/packages/', '/docs/frameworks/', '/docs/react/', '/docs/vue/', '/docs/svelte/', '/docs/angular/', '/licence/', '/privacy/', '/api/', '/api/core/', '/examples/', '/examples/indicators/', '/examples/several-charts/', '/examples/script-editor/', '/not/there/', ...OLDER_VERSIONS.flatMap((tag) => ['docs', 'docs/first-chart', 'api/core', 'changelog'].map((path) => `/${tag}/${path}/`))]
@@ -74,6 +74,7 @@ test('without WebGL2 the picture stays, and the page says why', async ({ page })
   await expect(page.getByText('The interactive chart needs WebGL2.')).toBeVisible()
   await expect(picture(page)).toHaveCount(1)
   await expect(page.getByText('Drag to pan')).toBeHidden()
+  await expect(page.locator('[data-chart-type]:visible')).toHaveCount(0)
 })
 
 test.describe('without JavaScript', () => {
@@ -83,6 +84,9 @@ test.describe('without JavaScript', () => {
     await expect(page.locator('noscript .failed')).toContainText('Enable JavaScript for the interactive chart.')
     await expect(page.locator('noscript .failed')).toBeVisible()
     await expect(picture(page)).toHaveCount(1)
+    await expect(page.locator('[data-chart-type]:visible')).toHaveCount(0)
+    if (RELEASED) await expect(page.locator('.install code')).toHaveText('npm install @candlespan/core')
+    await expect(page.locator('.starters pre:visible')).toHaveCount(5)
     await expect(page.getByRole('button', { name: /theme|Search/ })).toHaveCount(0)
     await page.goto('/examples/first-chart/')
     for (const text of ['modules: [volume()]', '<title>A first chart</title>', 'export function createMarket']) await expect(page.locator('.files').getByText(text).first()).toBeVisible()
@@ -135,12 +139,67 @@ test('search finds a guide by a name in its code', async ({ page }) => {
   await expect(page.getByRole('dialog')).toHaveCount(0)
 })
 
-test('the button copies exactly the code of the file', async ({ page, context, browserName }) => {
+test('copy keeps the install command and the plain TypeScript excerpt separate', async ({ page, context, browserName }) => {
   test.skip(browserName !== 'chromium', 'only Chromium lets a test read the clipboard')
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/')
-  await page.locator('.spread.first').getByRole('button', { name: /copy/i }).click()
-  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toMatch(/^createChart\([^]*\n  modules: \[volume\(\)\],\n\}\)$/)
+  const clipboard = () => page.evaluate(() => navigator.clipboard.readText())
+  if (RELEASED) {
+    await page.locator('.install').getByRole('button', { name: /copy/i }).click()
+    await expect.poll(clipboard).toBe('npm install @candlespan/core')
+  }
+  await page.locator('.starters').getByRole('button', { name: /copy/i }).click()
+  await expect.poll(clipboard).toBe(`import { createChart } from '@candlespan/core'
+
+const box = document.getElementById('chart')!
+createChart(box, {
+  symbol: 'DEMO',
+  interval: '1m',
+  datafeed,
+})`)
+})
+
+test('chart types change in place and the phone shows the command and price label immediately', async ({ page }) => {
+  await page.setViewportSize(PHONE)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  if (CONTAINER) await page.getByRole('button', { name: 'No', exact: true }).click()
+  await running(page)
+  if (RELEASED) await expect(page.locator('.install')).toBeInViewport({ ratio: 1 })
+  await expect(frame(page).getByText('Simulated prices')).toBeInViewport({ ratio: 1 })
+  const types = frame(page).getByRole('group', { name: 'Chart type', exact: true })
+  const chart = frame(page).getByRole('group', { name: /ACME, 15s, \d/ })
+  const element = await chart.elementHandle()
+  await expect(types).toBeInViewport({ ratio: 1 })
+  // Reduced motion still allows every chart interaction, with the feed paused until requested.
+  const resume = frame(page).getByRole('button', { name: 'Resume simulated prices' })
+  await expect(resume).toBeVisible()
+  const first = await chart.getAttribute('aria-label')
+  await page.waitForTimeout(1000)
+  await expect(chart).toHaveAttribute('aria-label', first!)
+  await resume.press('Enter')
+  await expect(chart).not.toHaveAttribute('aria-label', first!)
+  await frame(page).getByRole('button', { name: 'Pause simulated prices' }).press('Enter')
+  await expect(resume).toBeVisible()
+  for (const name of ['Line', 'Area', 'Bars', 'Candles']) {
+    await types.getByRole('button', { name, exact: true }).press('Enter')
+    await expect(types.getByRole('button', { pressed: true })).toHaveText(name)
+    expect(await chart.evaluate((current, original) => current === original, element)).toBe(true)
+  }
+})
+
+test('each starter shows the matching package and guide by keyboard', async ({ page }) => {
+  await page.setViewportSize(PHONE)
+  await page.goto('/')
+  const starters = page.locator('.starters')
+  const active = starters.getByRole('tabpanel')
+  await starters.getByRole('tab', { name: 'TypeScript' }).focus()
+  for (const name of ['core', 'react', 'vue', 'svelte', 'angular']) {
+    if (name !== 'core') await page.keyboard.press('ArrowRight')
+    await expect(active).toContainText(`@candlespan/${name}`)
+    await expect(active.getByRole('link')).toHaveAttribute('href', `/docs/${name === 'core' ? 'first-chart' : name}/`)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(PHONE.width)
+  }
 })
 
 test('on a phone the menus open and close by key, and each leads on', async ({ page }) => {
@@ -393,7 +452,9 @@ for (const tag of OLDER_VERSIONS) {
 for (const path of PATHS) {
   test(`${path} fits a phone, asks nobody else, and has no serious error of accessibility`, async ({ page, baseURL }) => {
     const others: string[] = []
-    page.on('request', (request) => !request.url().startsWith(baseURL!) && !/^(data|blob):/.test(request.url()) && request.url() !== CONTAINER && others.push(request.url()))
+    page.on('request', (request) => !request.url().startsWith(baseURL!) && !/^(data|blob):/.test(request.url()) && (path === '/' || request.url() !== CONTAINER) && others.push(request.url()))
+    // Check the compact chart controls with axe at their actual phone size.
+    if (path === '/') await page.setViewportSize(PHONE)
     await page.goto(path)
     if (await frame(page).count()) await running(page)
     // A block of code that scrolls can be reached by key as soon as the page has a free moment.
