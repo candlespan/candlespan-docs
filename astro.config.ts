@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import starlight from '@astrojs/starlight'
 import { defineConfig } from 'astro/config'
+import { analyticsHead } from './analytics.ts'
 import { isSingle } from './api.ts'
 import type { Group } from './pages.ts'
 import { ADDRESS } from './release.ts'
@@ -45,7 +46,7 @@ export default defineConfig({
       titleDelimiter: '·',
       favicon: '/favicon.svg',
       disable404Route: true, // src/views/404.astro
-      head: ADDRESS && !OLDER ? [] : [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex' } }],
+      head: [...analyticsHead(), ...(ADDRESS && !OLDER ? [] : [{ tag: 'meta' as const, attrs: { name: 'robots', content: 'noindex' } }])],
       customCss: ['./src/styles/site.css', './src/styles/docs.css', './src/styles/starlight.css'],
       components: ours(['Header', 'PageFrame', 'TwoColumnContent', 'PageTitle', 'PageSidebar', 'Footer']),
       routeMiddleware: './src/route.ts',

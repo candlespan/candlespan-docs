@@ -34,8 +34,8 @@ else {
   if (!OLDER) {
     // After the newest version, whose build empties dist/ and must not find their pages for its search. One by one: each writes the same files for Astro.
     for (const tag of OLDER_VERSIONS) execFileSync(process.execPath, [import.meta.filename, 'build'], { stdio: 'inherit', env: { ...process.env, CANDLESPAN_OLDER: tag } })
-    const { wrongLinks } = await import('./check.ts')
-    const wrong = wrongLinks(join(root, 'dist'), ADDRESS)
+    const [{ wrongLinks }, { CONTAINER }] = await Promise.all([import('./check.ts'), import('./analytics.ts')])
+    const wrong = wrongLinks(join(root, 'dist'), ADDRESS, CONTAINER)
     if (wrong.length) throw new Error(`Links that lead nowhere:\n${wrong.join('\n')}`)
   }
 }

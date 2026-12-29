@@ -5,8 +5,8 @@ import { join, posix } from 'node:path'
 const ids = (html: string) => new Set([...html.matchAll(/\sid="([^"]+)"/g)].map(([, id]) => id!))
 const decoded = (text: string) => text.replaceAll('&amp;', '&').replaceAll('&#38;', '&')
 
-/** 'docs/react/index.html: /docs/none/' for everything that is wrong. `root` is a folder with a built site, and `address` where it will stand. */
-export function wrongLinks(root: string, address = ''): string[] {
+/** 'docs/react/index.html: /docs/none/' for everything that is wrong. `root` is a folder with a built site, `address` where it will stand, and `allowed` the one file from elsewhere that a page may load. */
+export function wrongLinks(root: string, address = '', allowed = ''): string[] {
   const pages = globSync('**/*.html', { cwd: root }).map((path) => path.replaceAll('\\', '/'))
   const texts = new Map(pages.map((path) => [path, readFileSync(join(root, path), 'utf8')]))
   return [...texts].flatMap(([path, html]) => {
@@ -18,7 +18,7 @@ export function wrongLinks(root: string, address = ''): string[] {
       const wrong = [`${path}: ${whole}`]
       if (/^(data:|mailto:)/.test(target)) return []
       // A link may lead away. A file that the page loads may not.
-      if (/^(https?:)?\/\//.test(target)) return tag === 'a' ? [] : wrong
+      if (/^(https?:)?\/\//.test(target)) return tag === 'a' || target === allowed ? [] : wrong
       const [file, anchor] = target.split('#') as [string, string?]
       let to = file ? posix.join('/', file.startsWith('/') ? file : posix.join(posix.dirname(path), file)).slice(1) : path
       if (to === '' || to.endsWith('/')) to += 'index.html'

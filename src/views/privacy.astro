@@ -3,7 +3,7 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro'
 import { ANALYTICS, CONTACT } from '../../release.ts'
 ---
 
-<StarlightPage frontmatter={{ title: 'Privacy', description: 'What candlespan.com stores in your browser, what Google Analytics gets after a yes, and how to take that back.', template: 'splash' }}>
+<StarlightPage frontmatter={{ title: 'Privacy', description: 'What candlespan.com stores in your browser, what Google gets, and how to take a yes back.', template: 'splash' }}>
   <div class="not-content examples prose">
     <h1 id="_top">Privacy</h1>
     <p class="lead">This page is about the website. The Candlespan library itself has no tracking.</p>
@@ -17,7 +17,7 @@ import { ANALYTICS, CONTACT } from '../../release.ts'
       ANALYTICS && (
         <>
           <h2>Google Analytics, only after a yes</h2>
-          <p>With your consent (Art. 6(1)(a) GDPR) the site loads Google Tag Manager and Google Analytics. Before a yes, and after a no, nothing of them loads.</p>
+          <p>Every page loads the file of Google Tag Manager, so Google gets your IP address and the name of your browser. That file does nothing until you say yes: it sets no cookie and counts nothing. With your consent (Art. 6(1)(a) GDPR) it then starts Google Analytics.</p>
           <ul>
             <li>Google gets the pages that you open, how far you scroll, the links and files that you press, the page that you came from, your browser, device and language, and a random number for your browser. From your IP address it works out roughly where you are.</li>
             <li>We use it to see which pages people read and where they get stuck. Data for advertising is switched off.</li>
@@ -26,7 +26,7 @@ import { ANALYTICS, CONTACT } from '../../release.ts'
             <li>We ask again after half a year.</li>
           </ul>
           <h2>Take it back</h2>
-          <p>Press “Cookies” at the end of any page and choose “No”. The site then deletes the cookies and loads nothing from Google any more. This does not change what was counted before.</p>
+          <p>Press “Cookies” at the end of any page and choose “No”. The site then deletes the cookies and counts nothing any more. This does not change what was counted before.</p>
         </>
       )
     }

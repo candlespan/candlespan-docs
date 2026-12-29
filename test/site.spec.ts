@@ -4,7 +4,8 @@ import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 import type axe from 'axe-core'
-import { ADDRESS, ANALYTICS, OLDER_VERSIONS } from '../release.ts'
+import { CONTAINER } from '../analytics.ts'
+import { ADDRESS, OLDER_VERSIONS } from '../release.ts'
 
 const AXE = createRequire(import.meta.url).resolve('axe-core/axe.min.js')
 const PATHS = ['/', '/docs/', '/docs/first-chart/', '/docs/datafeed/', '/docs/packages/', '/docs/frameworks/', '/licence/', '/privacy/', '/api/', '/api/core/', '/examples/', '/examples/indicators/', '/not/there/', ...OLDER_VERSIONS.flatMap((tag) => ['docs', 'docs/first-chart', 'api/core', 'changelog'].map((path) => `/${tag}/${path}/`))]
@@ -13,6 +14,9 @@ const PHONE = { width: 390, height: 844 }
 const frame = (page: Page) => page.locator('[data-demo]')
 const running = (page: Page) => expect(frame(page)).toHaveAttribute('data-state', 'running')
 const picture = (page: Page) => frame(page).locator('.shot:visible')
+
+// The tests do not ask Google for its file.
+test.beforeEach(({ context }) => context.route(/google/, (route) => route.fulfill({ contentType: 'text/javascript', body: '' })))
 
 test('the chart comes in place of its picture, with a price, and nothing moves', async ({ page, browserName }) => {
   const wrong: string[] = []
@@ -210,37 +214,38 @@ test('search engines find the site only at its own address', async ({ page, requ
   await expect(hidden).toHaveCount(1)
 })
 
-test('Google Analytics loads only after a yes, and a no is kept', async ({ page, context }) => {
-  test.skip(!ANALYTICS, 'has no ID yet')
-  const asked: string[] = []
-  await context.route(/google/, (route) => (asked.push(route.request().url()), route.fulfill({ contentType: 'text/javascript', body: '' })))
+test('Google Analytics starts only after a yes, and a no is kept', async ({ page }) => {
+  test.skip(!CONTAINER, 'has no ID yet')
+  // What Google's script would find: 'js' starts it.
+  const calls = () => page.evaluate(() => (window as unknown as { dataLayer: IArguments[] }).dataLayer.map((each) => [each[0], each[1], each[2]?.analytics_storage].filter((part) => typeof part === 'string').join(' ')))
+  const [idle, started] = [['consent default denied'], ['consent default denied', 'consent update granted', 'js']]
   await page.goto('/docs/')
+  await expect(page.locator(`head script[src="${CONTAINER}"]`)).toHaveCount(1)
+  expect(await calls()).toEqual(idle)
   const question = page.getByRole('region', { name: 'May we count your visit?' })
   await question.getByRole('button', { name: 'No' }).click()
   await page.reload()
   await expect(question).toBeHidden()
-  expect(asked).toEqual([])
+  expect(await calls()).toEqual(idle)
   await page.getByRole('button', { name: 'Cookies' }).click()
   await question.getByRole('button', { name: 'Yes' }).click()
-  await expect.poll(() => asked).toEqual([`https://www.googletagmanager.com/gtm.js?id=${ANALYTICS}`])
-  // For counting only.
-  expect(await page.evaluate(() => Array.from((window as unknown as { dataLayer: IArguments[] }).dataLayer[0]!))).toEqual(['consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' }])
+  expect(await calls()).toEqual(started)
   await page.goto('/')
-  await expect.poll(() => asked.length).toBe(2)
   await expect(question).toBeHidden()
-  // Taken back: its cookies go, and nothing loads any more.
+  expect(await calls()).toEqual(started)
+  // Taken back: its cookies go, and it does not start any more.
   await page.evaluate(() => void (document.cookie = `_ga_TEST=1; path=/; domain=${location.hostname}`))
   await page.getByRole('button', { name: 'Cookies' }).click()
   await expect(question.getByRole('button', { name: 'No' })).toBeFocused()
   await Promise.all([page.waitForEvent('load'), question.getByRole('button', { name: 'No' }).click()])
   await expect(question).toBeHidden()
   expect(await page.evaluate(() => document.cookie)).not.toContain('_ga')
-  expect(asked).toHaveLength(2)
+  expect(await calls()).toEqual(idle)
   // An old answer does not count.
   await page.evaluate(() => localStorage.setItem('candlespan-analytics', `yes ${Date.now() - 181 * 86_400_000}`))
   await page.reload()
   await expect(question).toBeVisible()
-  expect(asked).toHaveLength(2)
+  expect(await calls()).toEqual(idle)
 })
 
 for (const tag of OLDER_VERSIONS) {
@@ -317,7 +322,7 @@ for (const tag of OLDER_VERSIONS) {
 for (const path of PATHS) {
   test(`${path} fits a phone, asks nobody else, and has no serious error of accessibility`, async ({ page, baseURL }) => {
     const others: string[] = []
-    page.on('request', (request) => !request.url().startsWith(baseURL!) && !/^(data|blob):/.test(request.url()) && others.push(request.url()))
+    page.on('request', (request) => !request.url().startsWith(baseURL!) && !/^(data|blob):/.test(request.url()) && request.url() !== CONTAINER && others.push(request.url()))
     await page.goto(path)
     if (await frame(page).count()) await running(page)
     // A block of code that scrolls can be reached by key as soon as the page has a free moment.
