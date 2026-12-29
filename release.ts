@@ -16,4 +16,4 @@ export const NPM = 'https://www.npmjs.com/org/candlespan'
 export const ANALYTICS: string = 'GTM-PCD7FR2N'
 
 /** Who answers for the data of visitors, as the page about privacy has to say. */
-export const CONTACT = { name: 'The maintainer of Candlespan', mail: 'privacy@candlespan.com' }
+export const CONTACT = { name: 'Arkadiusz Babiarz', mail: 'privacy@candlespan.com' }
