@@ -11,7 +11,8 @@ export const frameworks: Plugin = {
   name: 'candlespan-frameworks',
   enforce: 'pre',
   // What the build of an app with Angular or Vue sets: no messages for developers, and nothing that these charts do not use.
-  config: () => ({ define: { ngDevMode: 'false', __VUE_OPTIONS_API__: 'false', __VUE_PROD_DEVTOOLS__: 'false', __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false' } }),
+  // Without `exclude` the dev server makes two copies of Svelte, which do not know each other.
+  config: () => ({ optimizeDeps: { exclude: ['svelte'] }, define: { ngDevMode: 'false', __VUE_OPTIONS_API__: 'false', __VUE_PROD_DEVTOOLS__: 'false', __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false' } }),
   // The core in one file. Otherwise the many charts that need it cut it into small ones, also for the front page.
   configEnvironment: (name) => (name === 'client' ? { build: { rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'core', test: `${LIBRARY}/src/index.ts` }] } } } } } : undefined),
   resolveId(id) {
