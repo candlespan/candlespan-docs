@@ -12,12 +12,21 @@ import CodeBlock from './CodeBlock.astro'
   .install .expressive-code { margin: 0; }
   .install .expressive-code .frame { border-radius: 100px; }
   .install .expressive-code .frame .header { display: none; }
-  .install .expressive-code .frame pre > code { padding: 12px 78px 12px 0; line-height: 22px; user-select: all; }
+  .install .expressive-code .frame pre > code { padding: 12px 0; line-height: 22px; user-select: all; }
   .install .expressive-code .frame .code { --ec-codePadInl: 16px; }
   .install .expressive-code .frame .copy { inset: 1px 5px auto auto; }
   .install .expressive-code .frame .copy button { height: 44px; border-radius: 100px; padding: 0 10px; }
+  /* Keep the confirmation over the button so that the command stays readable. */
+  .install .copy [aria-live] { position: absolute; inset: 0 0 0 auto; display: flex; pointer-events: none; }
+  .install .expressive-code .copy .feedback { margin: 0; padding: 6px 10px; border-radius: 100px; background: var(--selected); color: var(--blue); font: 13px/20px var(--sans); transform: none; }
+  .install .copy .feedback::after { display: none; }
+  .install .expressive-code .frame .copy:has(.feedback.show) button::before,
+  .install .expressive-code .frame .copy:has(.feedback.show) button::after { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) {
+    .landing .expressive-code .feedback { transition: none; transform: none; }
+  }
   @media (max-width: 380px) {
     .install .expressive-code .frame .copy button::before { display: none; }
-    .install .expressive-code .frame pre > code { padding-right: 44px; }
+    .install .expressive-code .copy .feedback { padding-inline: 5px; font-size: 12px; }
   }
 </style>

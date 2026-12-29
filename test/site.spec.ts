@@ -165,7 +165,10 @@ test('chart types change in place and the phone shows the command and price labe
   await page.goto('/')
   if (CONTAINER) await page.getByRole('button', { name: 'No', exact: true }).click()
   await running(page)
-  if (RELEASED) await expect(page.locator('.install')).toBeInViewport({ ratio: 1 })
+  if (RELEASED) {
+    await expect(page.locator('.install')).toBeInViewport({ ratio: 1 })
+    expect(await page.locator('.install pre').evaluate((box) => box.scrollWidth - box.clientWidth)).toBe(0)
+  }
   await expect(frame(page).getByText('Simulated prices')).toBeInViewport({ ratio: 1 })
   const types = frame(page).getByRole('group', { name: 'Chart type', exact: true })
   const chart = frame(page).getByRole('group', { name: /ACME, 15s, \d/ })
