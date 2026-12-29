@@ -344,7 +344,7 @@ test('llms.txt leads to Markdown that is there, and each example has its files i
   const markdown = page.getByRole('link', { name: 'Markdown of this page' })
   await expect(markdown).toHaveAttribute('href', '/examples/several-charts/index.md')
   const example = await (await request.get('/examples/several-charts/index.md')).text()
-  for (const part of ['# Four linked charts', 'npm install @candlespan/core ', '- `several-charts/main.ts`', '- `made-up-market.ts`', 'export function createMarket']) expect(example).toContain(part)
+  for (const part of ['# Sync crosshairs across candlestick charts', 'npm install @candlespan/core ', '- `several-charts/main.ts`', '- `made-up-market.ts`', 'export function createMarket']) expect(example).toContain(part)
 })
 
 test('Google Analytics starts only after a yes, and a no is kept', async ({ page }) => {

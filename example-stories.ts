@@ -15,9 +15,9 @@ export const STORIES: Readonly<Record<string, Story>> = {
     lines: ['import { createChart }', 'import { volume }', ['createChart(', '})']],
   },
   drawings: {
-    try: 'Pick the trend line in the bar on the left, then click two places on the chart. Reload this page: your line is there again.',
-    how: '`localSaved` keeps in this browser what a trader does. The chart starts with `saved` and gives each change to `onSave`. To keep the drawings on your server, store what `onSave` gets.',
-    lines: ['import { localSaved }', 'const { saved,', 'saved,', 'onSave: save,', 'onChange: moved,', 'modules: [drawings('],
+    try: 'Pick the trend line in the bar on the left (on a phone, press the pencil), then press two places on the chart. The panel shows the day and the price of both ends. Press “Reload the page”: your line is there again, with the same numbers.',
+    how: '`localSaved` keeps the drawings in the localStorage of this browser. The chart starts with `saved` and gives each change to `onSave`. These lines are all that saving needs.',
+    lines: ['import { localSaved }', 'const { saved,', '...(last ??', 'saved,', 'onSave: save,', 'onChange: moved,', 'modules: [drawings('],
   },
   indicators: {
     try: 'Press “Indicators” above the chart, type RSI and press Enter. The RSI is on the chart, in a pane of its own.',
@@ -25,9 +25,14 @@ export const STORIES: Readonly<Record<string, Story>> = {
     lines: ['import { builtIn, indicators }', 'available: [', 'initial: [', 'chart.modules.indicators?.add('],
   },
   'several-charts': {
-    try: 'Point at a candle in one chart. The others show the same time. Then press “ZETA” at the top, and all charts have the new symbol. A phone shows one chart at a time.',
+    try: 'Point at a candle in one chart. The others show the same time, each with its own bar. Then press “ZETA” at the top, and all charts have the new symbol. A phone shows one chart at a time.',
     how: 'All charts get the same `linked()` object as a module. It shares the symbol and the crosshair, and each chart keeps an interval of its own. `placeRow` puts one row of buttons above all of them.',
     lines: ['import { linked }', 'const link = linked()', "link.placeRow(element('row'))", 'modules: [...createModules(), link],'],
+  },
+  'built-intervals': {
+    try: 'The panel shows the five minutes that make one candle. Press another candle, or use the arrows, to see its minutes. Then press “Update last minute”: the volume of the candle goes from 28 to 30.',
+    how: 'The exchange of this page has only bars of a minute and of a day. `builtIntervals` returns the same datafeed with more intervals, and the browser builds those, also live.',
+    lines: ['import { builtIntervals', 'const built: BuiltFrom', 'datafeed: builtIntervals('],
   },
   'volume-studies': {
     try: 'Drag the chart to the right. The profile counts the bars in view again, and “POC” above the chart shows where most was traded now.',
