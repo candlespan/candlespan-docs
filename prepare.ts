@@ -10,6 +10,7 @@ import { exampleMarkdown, llmsText } from './for-agents.ts'
 import { inOrder, withAnchors } from './api-text.ts'
 import { bodyOf, withAddresses, withBreaks, withNamedCode, withPinned, type Source } from './markdown.ts'
 import { wrongSizes } from './packages.ts'
+import { withOldAnchors } from './old-anchors.ts'
 import type { Group, Page } from './pages.ts'
 import { ADDRESS, OLDER_VERSIONS, RELEASED } from './release.ts'
 import { speedOf } from './speed.ts'
@@ -73,7 +74,7 @@ const shortened = (text: string) => (text.length > 160 && text.slice(0, text.las
 
 function writePage(page: Page): void {
   const text = markdownOf(page)
-  const shown = withBreaks(withNamedCode(isApi(page) ? withAnchors(text) : text))
+  const shown = withBreaks(withNamedCode(isApi(page) ? withAnchors(text) : OLDER ? text : withOldAnchors(text, page.path)))
   const { title, heading, description } = page
   const frontmatter = { title: heading, description: isApi(page) ? shortened(`TypeScript API of ${title}: ${description}`) : description }
   write(`${PAGES_FOLDER}${page.path.replace(/\/$/, '')}.md`, `---\n${JSON.stringify(frontmatter)}\n---\n\n${shown}`)

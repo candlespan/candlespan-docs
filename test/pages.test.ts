@@ -5,13 +5,14 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, test } from 'vitest'
 import { apiOf } from '../api.ts'
-import { wrongLinks } from '../check.ts'
+import { lostAnchors, wrongLinks } from '../check.ts'
 import { inOrder, withAnchors } from '../api-text.ts'
 import { addressOf, bodyOf, withAddresses, withBreaks, withNamedCode, withPinned, type Source } from '../markdown.ts'
 import { withText } from '../example-texts.ts'
 import { examplesOf, packagesOf } from '../examples.ts'
 import { exampleMarkdown, llmsText } from '../for-agents.ts'
 import { structuredData } from '../structured-data.ts'
+import { withOldAnchors } from '../old-anchors.ts'
 import { ORDER } from '../library/examples/gallery/order.ts'
 import { entryPointsOf, wrongSizes } from '../packages.ts'
 import { addressIn, guidesOf, type Page } from '../pages.ts'
@@ -239,6 +240,22 @@ test('the check of a built site finds a dead link, a dead anchor and a file from
     // A link to the address of the site has to be right too.
     writeFileSync(join(folder, 'index.html'), '<link rel="canonical" href="https://us.example/"><a href="https://us.example/b/">x</a>')
     expect(wrongLinks(folder, 'https://us.example').sort()).toEqual(['a/index.html: none.webp', 'index.html: https://us.example/b/'])
+  } finally {
+    rmSync(folder, { recursive: true })
+  }
+})
+
+test('a heading with a new name keeps its old address, and the build finds one that does not', () => {
+  expect(withOldAnchors('A\n\n## Good to know\n\nB', '/docs/performance/')).toBe('A\n\n<span id="not-measured"></span>\n\n## Good to know\n\nB')
+  expect(() => withOldAnchors('A', '/docs/performance/')).toThrow('has no heading "Good to know" for #not-measured')
+  expect(withOldAnchors('A', '/docs/feed/')).toBe('A')
+  const folder = mkdtempSync(join(tmpdir(), 'site-'))
+  try {
+    for (const [path, html] of [['v1/docs/a', '<h1 id="_top">A</h1><h2 id="old">x</h2><h3 class="b" id="kept">y</h3><h2 id="gone">z</h2>'], ['docs/a', '<span id="old"></span><h2 id="new">x</h2><h3 id="kept">y</h3>'], ['v1/docs/b', '<h2 id="c">c</h2>']]) {
+      mkdirSync(join(folder, path!), { recursive: true })
+      writeFileSync(join(folder, path!, 'index.html'), html!)
+    }
+    expect(lostAnchors(folder, ['v1'])).toEqual(['/docs/a/#gone'])
   } finally {
     rmSync(folder, { recursive: true })
   }

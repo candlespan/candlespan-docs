@@ -27,3 +27,16 @@ export function wrongLinks(root: string, address = '', allowed = ''): string[] {
     })
   })
 }
+
+/** '/docs/react/#props' for each heading of a guide that an older version had, and whose address leads to nothing in the newest one. */
+export function lostAnchors(root: string, older: readonly string[]): string[] {
+  const read = (path: string) => readFileSync(join(root, path), 'utf8')
+  return older.flatMap((tag) =>
+    globSync('docs/**/index.html', { cwd: join(root, tag) })
+      .filter((path) => existsSync(join(root, path)))
+      .flatMap((path) => {
+        const now = ids(read(path))
+        return [...read(join(tag, path)).matchAll(/<h[2-6]\b[^>]*\sid="([^"]+)"/g)].flatMap(([, id]) => (now.has(id!) ? [] : `/${path.replaceAll('\\', '/').replace('index.html', '')}#${id}`))
+      }),
+  )
+}
