@@ -21,6 +21,9 @@ site-search dialog { border-radius: 22px; background: var(--inset); }
   site-search > button > span { display: block !important; position: absolute; clip-path: inset(50%); }
 }
 
+/* What src/route.ts tells the search about a page is not for its readers. */
+site-search .pagefind-ui__result-tags { display: none; }
+
 /* A bar with the name of the file and the button, above each block of code. */
 .expressive-code { margin: 18px 0; }
 .spread .expressive-code { margin: 0; }

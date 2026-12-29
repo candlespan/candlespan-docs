@@ -1,8 +1,12 @@
 // What Starlight gets to know of a page before it draws it.
 import { defineRouteMiddleware } from '@astrojs/starlight/route-data'
+import type { Page } from '../pages.ts'
 import { ADDRESS } from '../release.ts'
 import { structuredData } from '../structured-data.ts'
 import facts from './facts.json'
+
+/** What Pagefind finds a page by besides its text: astro.config.ts has how much each counts. */
+const searchTag = (name: string, content: string) => ({ tag: 'meta' as const, attrs: { name: `search-${name}`, content, 'data-pagefind-meta': `${name}[content]` } })
 
 export const isApi = (path: string) => path.startsWith(`${facts.base}/api/`)
 
@@ -16,9 +20,14 @@ export const onRequest = defineRouteMiddleware(({ locals, url }) => {
   const { next } = route.pagination
   if (next && isApi(next.href) !== isApi(url.pathname)) route.pagination.next = undefined
   // Starlight does not see the headings that are written as HTML, one for each name of the API.
-  if (route.toc && isApi(url.pathname)) {
-    for (const [, name] of route.entry.body?.matchAll(/^<h2 id="(\w+)">/gm) ?? []) route.toc.items.push({ depth: 2, slug: name!, text: name!, children: [] })
-  }
+  const names = isApi(url.pathname) ? [...(route.entry.body?.matchAll(/^<h2 id="(\w+)">/gm) ?? [])].map(([, name]) => name!) : []
+  for (const name of names) route.toc?.items.push({ depth: 2, slug: name, text: name, children: [] })
+  // A guide is found by its name in the menu, and by the codes that a table of it explains, such as `webgl-unavailable`.
+  const guide = facts.guides.flatMap(({ pages }) => pages as Page[]).find(({ path }) => `${facts.base}${path}` === url.pathname)
+  const codes = guide ? [...(route.entry.body?.matchAll(/^\| `([a-z]+-[a-z-]+)` \|/gm) ?? [])].map(([, code]) => code!) : []
+  if (guide) route.head.push(searchTag('subject', guide.label ?? guide.title))
+  // In small letters, or Pagefind takes the parts of ChartOptions for names too.
+  if (names.length || codes.length) route.head.push(searchTag('names', [...names, ...new Set(codes)].join(' ').toLowerCase()))
   const data = ADDRESS && !facts.base && structuredData(url.pathname, route.entry.data.title, { ...facts, address: ADDRESS })
   // A "</script>" in a text would end it.
   if (data) route.head.push({ tag: 'script', attrs: { type: 'application/ld+json' }, content: JSON.stringify(data).replaceAll('<', '\\u003c') })

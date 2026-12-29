@@ -53,7 +53,8 @@ const withCode = (text: string) => text.replace(/`([^`]+)`/g, '<code>$1</code>')
       )
     }
     <h2 id="code">The code</h2>
-    <div class="files">
+    {/* Whoever looks for a name wants what explains it, and not each file that uses it. */}
+    <div class="files" data-pagefind-ignore>
       <Tabs>
         {files.map((file) => <TabItem label={file.name}><CodeBlock code={file.code} name={file.name} /></TabItem>)}
       </Tabs>

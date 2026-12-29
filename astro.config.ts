@@ -53,6 +53,8 @@ export default defineConfig({
       customCss: ['./src/styles/site.css', './src/styles/docs.css', './src/styles/starlight.css'],
       components: ours(['Header', 'PageFrame', 'TwoColumnContent', 'PageTitle', 'PageSidebar', 'Footer']),
       routeMiddleware: './src/route.ts',
+      // A text counts below 2. So the page of a name comes before those that use it, and the guide of a word before both. src/route.ts has these tags.
+      pagefind: { ranking: { metaWeights: { title: 5, subject: 10, names: 6 } } },
       sidebar: [...menuOf(guides), ...menuOf(api.filter((group) => !isSingle(group))), ...api.filter(isSingle).flatMap(linksOf)],
     }),
   ],
