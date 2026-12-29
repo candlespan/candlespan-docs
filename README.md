@@ -39,7 +39,8 @@ search engines to leave it out.
 The front page and the examples are there for the newest version only. An older guide leads to
 the code of its examples at the tag. `npm run dev` has no older versions.
 
-`dist/` works at the root of any static host.
+`dist/` works at the root of any static host. One that reads `_headers` also keeps files with a hash
+in their name for a year, and tells search engines which page a Markdown file belongs to.
 
 ## Something is wrong or missing
 
