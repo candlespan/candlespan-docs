@@ -4,14 +4,19 @@ import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro'
 import ChartFrame from '../../components/ChartFrame.astro'
 import CodeBlock from '../../components/CodeBlock.astro'
 import Icon from '../../components/Icon.astro'
+import { SUBJECTS } from '../../../example-stories.ts'
 import MarkdownLink from '../../components/MarkdownLink.astro'
 import facts from '../../facts.json'
 
 export function getStaticPaths() {
   return [...facts.examples, facts.frontPage].map((example) => ({ params: { name: example.name }, props: example }))
 }
-const { name, title, heading, description, about, files } = Astro.props
+const { name, title, heading, description, about, files, install, ...others } = Astro.props
+const story = 'story' in others ? others.story : undefined
 const isFrontPage = name === 'front-page'
+/** The guides, then the pages of the API. */
+const subjects = [facts.guides, facts.api].map((groups) => groups.flatMap(({ pages }) => pages).filter(({ path }) => SUBJECTS[name]?.includes(path)))
+const withCode = (text: string) => text.replace(/`([^`]+)`/g, '<code>$1</code>')
 ---
 
 <StarlightPage frontmatter={{ title: heading, description, template: 'splash' }}>
@@ -19,6 +24,13 @@ const isFrontPage = name === 'front-page'
     <div class="crumb"><a href="/examples/">Examples</a></div>
     <h1 id="_top">{heading}</h1>
     <p class="lead">{about}</p>
+    {
+      !isFrontPage && (
+        <p class="subjects">
+          {subjects.map((pages, i) => <span>{i ? 'API' : 'Guide'}: {pages.map(({ path, title }, j) => <>{j > 0 && ', '}<a href={path}>{title}</a></>)}</span>)}
+        </p>
+      )
+    }
     {
       isFrontPage ? (
         <ChartFrame demo="landing" source="#code" />
@@ -29,12 +41,36 @@ const isFrontPage = name === 'front-page'
         </figure>
       )
     }
+    {
+      story && (
+        <>
+          <h2 id="try">What to try</h2>
+          <p>{story.try}</p>
+          <h2 id="how">How it works</h2>
+          <p set:html={withCode(story.how)} />
+          <CodeBlock code={story.code} name="main.ts" title={`From ${name}/main.ts`} />
+        </>
+      )
+    }
     <h2 id="code">The code</h2>
     <div class="files">
       <Tabs>
         {files.map((file) => <TabItem label={file.name}><CodeBlock code={file.code} name={file.name} /></TabItem>)}
       </Tabs>
     </div>
+    {
+      !isFrontPage && (
+        <>
+          <h2 id="run">Run it locally</h2>
+          <p>You need Node 22.12 or newer. In an empty folder, install the packages:</p>
+          <CodeBlock code={install} name="install.sh" title="Terminal" />
+          <p>Put {files.length} files there. Copy each from its tab above, or take them from <a href={`${facts.repository}/tree/v${facts.version}/examples/gallery/${name}`}>this folder on GitHub</a> and the one around it. Keep the folders, because the files import each other:</p>
+          <CodeBlock code={files.map((file) => file.name).join('\n')} name="files.txt" title="Files" />
+          <p>Then start it. Your browser opens the example:</p>
+          <CodeBlock code={`npx vite --open /${name}/`} name="start.sh" title="Terminal" />
+        </>
+      )
+    }
     <p><MarkdownLink /></p>
     <noscript><style is:inline>[role='tabpanel'][hidden] { display: block !important; }</style></noscript>
   </div>

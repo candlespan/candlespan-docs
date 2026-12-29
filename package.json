@@ -8,7 +8,7 @@
     "dev": "node run.ts dev",
     "check": "tsc --noEmit",
     "build": "npm run check && node run.ts build",
-    "test": "vitest run --dir test pages",
+    "test": "vitest run --dir test .test.ts",
     "test:site": "playwright test",
     "pictures": "node pictures.ts"
   },

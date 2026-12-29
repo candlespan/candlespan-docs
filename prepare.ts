@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path'
 import { promisify } from 'node:util'
 import { isSingle } from './api.ts'
 import { withText } from './example-texts.ts'
-import { examplesOf } from './examples.ts'
+import { examplesOf, packagesOf, withExamples } from './examples.ts'
 import { exampleMarkdown, llmsText } from './for-agents.ts'
 import { inOrder, withAnchors } from './api-text.ts'
 import { bodyOf, withAddresses, withBreaks, withNamedCode, withPinned, type Source } from './markdown.ts'
@@ -57,7 +57,7 @@ async function writeReports(): Promise<void> {
 function markdownOf(page: Page): string {
   const guide = page.guide && pages.find(({ from, guide }) => !guide && from === page.guide!.replace(/#.*/, ''))
   const all = withAddresses(`${guide ? `Guide: [${guide.title}](../${page.guide})\n\n` : ''}${bodyOf(page, textOf(page))}`, page, pages, source)
-  const text = OLDER ? withPinned(all, version) : all
+  const text = OLDER ? withPinned(all, version) : withExamples(all, page.path, read)
   return !RELEASED && /^npm install @candlespan/m.test(text) ? `${NOT_YET}\n\n${text}` : text
 }
 
@@ -131,11 +131,12 @@ async function writeRest(): Promise<object> {
   write(`${PUBLIC}/robots.txt`, `User-agent: *\nAllow: /\n${ADDRESS && `Sitemap: ${new URL('/sitemap-index.xml', ADDRESS)}\n`}`)
   copyFileSync(join(LIBRARY, 'LICENSE'), at(`${PUBLIC}/LICENSE.txt`))
   const main = read('examples/gallery/first-chart/main.ts')
-  const own = (path: string) => ({ name: path.split('/').at(-1)!, path: path.split('/').at(-1)!, code: readFileSync(at(path), 'utf8') })
+  const own = (path: string) => ({ name: path.split('/').at(-1)!, code: readFileSync(at(path), 'utf8') })
   const examples = examplesOf(LIBRARY, ORDER, read).map(withText)
   const market = examples.flatMap(({ files }) => files).find(({ name }) => name === 'made-up-market.ts')!
   const about = 'Search, intervals, indicators and drawing tools, each loaded in a file of its own after the first candles.'
-  const frontPage = withText({ name: 'front-page', title: 'The chart of the front page', about, files: [own('src/chart/landing.ts'), own('src/chart/frame.ts'), market] })
+  const files = [own('src/chart/landing.ts'), own('src/chart/frame.ts'), market]
+  const frontPage = withText({ name: 'front-page', title: 'The chart of the front page', about, files, install: `npm install ${packagesOf(files).join(' ')}` })
   for (const example of [...examples, frontPage]) writeMarkdown(`/examples/${example.name}/`, example.heading, exampleMarkdown(example))
   // Its links need the address of the site.
   if (ADDRESS) write(`${PUBLIC}/llms.txt`, llmsText({ address: ADDRESS, version, repository, guides, api, examples, older: OLDER_VERSIONS }))

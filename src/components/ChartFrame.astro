@@ -30,7 +30,7 @@ const ALT = {
     <noscript><p class="failed shown">Chart preview. Enable JavaScript for the interactive chart.</p></noscript>
   </div>
   <figcaption>
-    <span><span class="dot"></span>Simulated prices{framework && ` · Runs with @candlespan/${framework}`}<span class="play"> · Drag to pan, pinch or use + and − to zoom</span></span>
+    <span><span class="dot"></span>Simulated prices{framework ? ` · Runs with @candlespan/${framework}` : <span class="play"> · Drag to pan, pinch or use + and − to zoom</span>}</span>
     {
       framework ? (
         <a class="forward" href={`${facts.repository}/tree/v${facts.version}/examples/${framework}`}>Whole project <Icon name="open" /></a>

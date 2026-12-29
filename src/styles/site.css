@@ -92,7 +92,7 @@ body > header { border-bottom: 1px solid var(--line); }
 [data-state='running'] .play { display: inline; }
 figcaption { justify-content: space-between; gap: 12px; padding: 14px 5px 0; color: var(--fine); font-size: 13px; }
 .dot { display: inline-block; width: 7px; height: 7px; margin-right: 9px; border-radius: 50%; background: var(--ochre); }
-.forward { display: inline-flex; align-items: center; gap: 7px; color: var(--blue); font-weight: 510; }
+.forward { display: inline-flex; white-space: nowrap; align-items: center; gap: 7px; color: var(--blue); font-weight: 510; }
 .forward:hover { text-decoration: underline; text-underline-offset: 4px; }
 .forward .icon { width: 16px; height: 16px; }
 

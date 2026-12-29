@@ -9,8 +9,8 @@ import { wrongLinks } from '../check.ts'
 import { inOrder, withAnchors } from '../api-text.ts'
 import { addressOf, bodyOf, withAddresses, withBreaks, withNamedCode, withPinned, type Source } from '../markdown.ts'
 import { withText } from '../example-texts.ts'
-import { examplesOf } from '../examples.ts'
-import { exampleMarkdown, llmsText, packagesOf } from '../for-agents.ts'
+import { examplesOf, packagesOf } from '../examples.ts'
+import { exampleMarkdown, llmsText } from '../for-agents.ts'
 import { structuredData } from '../structured-data.ts'
 import { ORDER } from '../library/examples/gallery/order.ts'
 import { entryPointsOf, wrongSizes } from '../packages.ts'
@@ -60,16 +60,16 @@ test('every guide and example has a heading and a description of its own that a 
 test('an example as Markdown has every file that its code imports, at the place where the code looks for it', () => {
   const read = (path: string) => readFileSync(root + path, 'utf8')
   for (const example of examplesOf(root, ORDER, read)) {
-    const paths = example.files.map(({ path }) => path)
-    for (const { path, code } of example.files) {
+    const paths = example.files.map(({ name }) => name)
+    for (const { name, code } of example.files) {
       // Code is whole, and a fence in it would end its block.
-      expect(code, path).not.toContain('```')
-      for (const [, to] of code.matchAll(/(?:from |import\(|href=|src=)['"](\.[^'"]+)['"]/g)) expect(paths, `${path} needs ${to}`).toContain(new URL(to!, `file:///${path}`).pathname.slice(1))
+      expect(code, name).not.toContain('```')
+      for (const [, to] of code.matchAll(/(?:from |import\(|href=|src=)['"](\.[^'"]+)['"]/g)) expect(paths, `${name} needs ${to}`).toContain(new URL(to!, `file:///${name}`).pathname.slice(1))
     }
     const text = exampleMarkdown(withText(example))
-    for (const { path, code } of example.files) expect(text).toContain(`### ${path}\n\n\`\`\`${path.split('.').at(-1)}\n${code.trimEnd()}\n\`\`\``)
+    for (const { name, code } of example.files) expect(text).toContain(`### ${name}\n\n\`\`\`${name.split('.').at(-1)}\n${code.trimEnd()}\n\`\`\``)
   }
-  const file = (code: string) => ({ name: 'a.ts', path: 'a.ts', code })
+  const file = (code: string) => ({ name: 'a.ts', code })
   expect(packagesOf([file("import '@candlespan/toolbar/more'"), file("import x from '@candlespan/core/theme' // node_modules/@candlespan/scripts/dist")])).toEqual(['@candlespan/core', '@candlespan/toolbar'])
 })
 

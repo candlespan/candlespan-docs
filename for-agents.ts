@@ -1,17 +1,11 @@
 // Texts for coding agents: /llms.txt, and the page of an example as Markdown. Pure functions: what they say comes in through parameters.
 import type { ExampleText } from './example-texts.ts'
-import type { Example, ExampleFile } from './examples.ts'
+import type { Example } from './examples.ts'
 import type { Group } from './pages.ts'
 
-/** What somebody has to install for some code, the core first. */
-export function packagesOf(files: readonly ExampleFile[]): string[] {
-  const names = files.flatMap(({ code }) => [...code.matchAll(/['"](@candlespan\/[\w-]+)/g)].map(([, name]) => name!))
-  return [...new Set(['@candlespan/core', ...names.sort()])]
-}
-
 /** Below its title: what it needs, where each file belongs, and all the code. */
-export function exampleMarkdown({ name, description, files }: Pick<Example, 'name' | 'files'> & ExampleText): string {
-  const paths = files.map(({ path }) => path)
+export function exampleMarkdown({ name, description, files, install }: Pick<Example, 'name' | 'files' | 'install'> & ExampleText): string {
+  const paths = files.map((file) => file.name)
   const besides = paths.filter((path) => !path.includes('/'))
   const steps = paths.includes(`${name}/index.html`)
     ? `${besides.length ? `Keep this layout, because the code imports ${besides.map((path) => `\`${path}\``).join(' and ')} from the folder above \`${name}/\`. ` : ''}Then run \`npx vite\` in the folder that has \`${name}/\`, and open \`http://localhost:5173/${name}/\`.`
@@ -23,8 +17,7 @@ The prices are made up. For your own, write a [datafeed](/docs/datafeed/index.md
 ## Install
 
 \`\`\`sh
-npm install ${packagesOf(files).join(' ')}
-npm install --save-dev vite
+${install}
 \`\`\`
 
 ## Files
@@ -33,7 +26,7 @@ ${paths.map((path) => `- \`${path}\``).join('\n')}
 
 ${steps}
 
-${files.map(({ path, code }) => `### ${path}\n\n\`\`\`${path.split('.').at(-1)}\n${code.trimEnd()}\n\`\`\`\n`).join('\n')}`
+${files.map(({ name, code }) => `### ${name}\n\n\`\`\`${name.split('.').at(-1)}\n${code.trimEnd()}\n\`\`\`\n`).join('\n')}`
 }
 
 export interface Site {
