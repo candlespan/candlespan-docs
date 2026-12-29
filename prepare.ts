@@ -1,6 +1,6 @@
 // Writes what Astro reads and git does not have: the pages from the documents, their Markdown, the running examples, and the facts.
 import { exec, execFile, spawnSync } from 'node:child_process'
-import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { promisify } from 'node:util'
 import { isSingle, languageCount } from './api.ts'
@@ -23,6 +23,8 @@ const write = (path: string, text: string) => {
   mkdirSync(dirname(at(path)), { recursive: true })
   writeFileSync(at(path), text)
 }
+/** NAME.md is what the page of an example explains besides its story. Written by hand, with addresses of the site. */
+const ARTICLES = 'src/articles'
 /** Generated pages only. */
 const PAGES_FOLDER = 'src/content/docs'
 const PUBLIC = '.public'
@@ -146,7 +148,12 @@ async function writeRest(): Promise<object> {
   const about = 'Search, intervals, indicators and drawing tools, each loaded in a file of its own after the first candles.'
   const files = [own('src/chart/landing.ts'), own('src/chart/frame.ts'), market]
   const frontPage = withText({ name: 'front-page', title: 'The chart of the front page', about, files, install: `npm install ${packagesOf(files).join(' ')}` })
-  for (const example of [...examples, frontPage]) writeMarkdown(`/examples/${example.name}/`, example.heading, exampleMarkdown(example))
+  const articles = new Map(readdirSync(at(ARTICLES)).filter((file) => file.endsWith('.md')).map((file) => [file.replace(/\.md$/, ''), readFileSync(at(`${ARTICLES}/${file}`), 'utf8')]))
+  for (const example of [...examples, frontPage]) {
+    writeMarkdown(`/examples/${example.name}/`, example.heading, exampleMarkdown(example, articles.get(example.name)))
+    articles.delete(example.name)
+  }
+  if (articles.size) throw new Error(`${ARTICLES} has a text for no example: ${[...articles.keys()].join(', ')}`)
   // Its links need the address of the site.
   if (ADDRESS) write(`${PUBLIC}/llms.txt`, llmsText({ address: ADDRESS, version, repository, guides, api, examples, older: OLDER_VERSIONS }))
   copyFileSync(at('src/pictures/social.png'), at(`${PUBLIC}/social.png`))

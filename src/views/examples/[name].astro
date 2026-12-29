@@ -1,4 +1,5 @@
 ---
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js'
 import { TabItem, Tabs } from '@astrojs/starlight/components'
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro'
 import ChartFrame from '../../components/ChartFrame.astro'
@@ -13,6 +14,7 @@ export function getStaticPaths() {
 }
 const { name, title, heading, description, about, files, install, ...others } = Astro.props
 const story = 'story' in others ? others.story : undefined
+const Article = Object.entries(import.meta.glob<{ Content: AstroComponentFactory }>('../../articles/*.md', { eager: true })).find(([path]) => path.endsWith(`/${name}.md`))?.[1].Content
 const isFrontPage = name === 'front-page'
 /** The guides, then the pages of the API. */
 const subjects = [facts.guides, facts.api].map((groups) => groups.flatMap(({ pages }) => pages).filter(({ path }) => SUBJECTS[name]?.includes(path)))
@@ -52,6 +54,9 @@ const withCode = (text: string) => text.replace(/`([^`]+)`/g, '<code>$1</code>')
         </>
       )
     }
+  </div>
+  {Article && <Article />}
+  <div class="not-content examples">
     <h2 id="code">The code</h2>
     {/* Whoever looks for a name wants what explains it, and not each file that uses it. */}
     <div class="files" data-pagefind-ignore>

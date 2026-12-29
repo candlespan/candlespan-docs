@@ -3,8 +3,8 @@ import type { ExampleText } from './example-texts.ts'
 import type { Example } from './examples.ts'
 import type { Group } from './pages.ts'
 
-/** Below its title: what it needs, where each file belongs, and all the code. */
-export function exampleMarkdown({ name, description, files, install }: Pick<Example, 'name' | 'files' | 'install'> & ExampleText): string {
+/** Below its title: its article, what it needs, where each file belongs, and all the code. The names of the blocks of code are for the site only. */
+export function exampleMarkdown({ name, description, files, install }: Pick<Example, 'name' | 'files' | 'install'> & ExampleText, article = ''): string {
   const paths = files.map((file) => file.name)
   const besides = paths.filter((path) => !path.includes('/'))
   const steps = paths.includes(`${name}/index.html`)
@@ -13,7 +13,7 @@ export function exampleMarkdown({ name, description, files, install }: Pick<Exam
   return `${description}
 
 The prices are made up. For your own, write a [datafeed](/docs/datafeed/index.md). The example runs at [/examples/${name}/](/examples/${name}/).
-
+${article && `\n${article.trim().replace(/^(```\w+) title="[^"]*"$/gm, '$1')}\n`}
 ## Install
 
 \`\`\`sh
