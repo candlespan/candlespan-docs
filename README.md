@@ -1,0 +1,39 @@
+# The website of Candlespan
+
+Promotion, documentation and running examples, as static files. Built with Astro and Starlight.
+
+The library is the submodule `library/`, a checkout of
+[candlespan/candlespan](https://github.com/candlespan/candlespan). The commit of it that is
+pinned here is the version that the site shows. Guides, API and examples come from there, so
+change their text in the library. `pages.ts` lists the pages.
+
+```sh
+git submodule update --init
+npm ci
+npm run library   # the packages of the library. Again after a new commit of it
+npm run dev       # http://localhost:4321. Start it again after a change of a document
+npm run build     # writes dist/, the only place where the search works. Fails on a link to nothing
+npm test          # how the pages are made
+npm run test:site # the built site in Chromium, Firefox and WebKit
+npm run pictures  # after a change of the look: new pictures of the charts
+```
+
+## A new version of the library
+
+```sh
+git -C library fetch --tags && git -C library checkout v0.1.1
+npm run library && npm run build && npm test && npm run test:site
+git add library && git commit -m "Candlespan 0.1.1"
+```
+
+`release.ts` has the address of the site. Without one there is no sitemap, and every page asks
+search engines to leave it out.
+
+The site shows the newest version only. `dist/` works at the root of any static host.
+
+## Something is wrong or missing
+
+Tell us at [candlespan/candlespan](https://github.com/candlespan/candlespan/issues), also about
+a text of the documentation. It is made there.
+
+[Apache-2.0](LICENSE)

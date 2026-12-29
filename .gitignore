@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+.gallery/
+.public/
+src/content/docs/
+src/facts.json
+test-results/
+.reports/

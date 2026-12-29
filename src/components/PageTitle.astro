@@ -1,0 +1,29 @@
+---
+import facts from '../facts.json'
+import ChartFrame from './ChartFrame.astro'
+import Icon from './Icon.astro'
+import Status from './Status.astro'
+import type { Page } from '../../pages.ts'
+import { isApi } from '../route.ts'
+
+const { entry, hasSidebar } = Astro.locals.starlightRoute
+const path = Astro.url.pathname
+const group = [...facts.guides, ...facts.api].find(({ pages }) => pages.some((each) => each.path === path))
+const page = group?.pages.find((each) => each.path === path) as Page | undefined
+const [href, start] = isApi(path) ? ['/api/', 'API reference'] : ['/docs/', 'Docs']
+---
+
+{/* The front page and the examples bring a heading of their own. */}
+{
+  hasSidebar && (
+    <div class="crumb">
+      {group && <><a href={href}>{start}</a><Icon name="right" />{group.label}</>}
+      <Status />
+    </div>
+  )
+}
+{hasSidebar && <h1 id="_top" set:html={entry.data.title.replaceAll('/', '/<wbr>')} />}
+{/* The name of an entry point breaks after a slash. */}
+{/* Sections out of the middle of a document have no first sentence of their own. */}
+{page?.sections && <p class="lead">{page.description}</p>}
+{page?.demo && <ChartFrame demo={page.demo} source="/examples/first-chart/" />}

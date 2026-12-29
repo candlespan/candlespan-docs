@@ -1,0 +1,15 @@
+---
+import Icon from './Icon.astro'
+import MarkdownLink from './MarkdownLink.astro'
+
+const { hasSidebar, pagination } = Astro.locals.starlightRoute
+---
+
+{
+  hasSidebar && (
+    <div class="docnav">
+      <span class="medium-only"><MarkdownLink /></span>
+      {pagination.next && <a class="forward" rel="next" href={pagination.next.href}>Next · {pagination.next.label} <Icon name="next" /></a>}
+    </div>
+  )
+}

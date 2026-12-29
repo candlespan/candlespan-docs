@@ -1,0 +1,11 @@
+---
+import facts from '../facts.json'
+
+interface Props {
+  /** In whole words, for the front page. */
+  isLong?: boolean
+}
+const { isLong } = Astro.props
+---
+
+<b class="status">{facts.released ? facts.version : `${facts.version}${isLong ? '' : ' · unpublished'}`}</b>{isLong && !facts.released && ' · Not yet published'}

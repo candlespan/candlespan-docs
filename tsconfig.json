@@ -1,0 +1,25 @@
+{
+  "extends": "./library/tsconfig.json",
+  "compilerOptions": {
+    "lib": ["es2023", "dom", "dom.iterable", "esnext.temporal"],
+    "rewriteRelativeImportExtensions": false,
+    "allowImportingTsExtensions": true,
+    "skipLibCheck": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "types": ["node"],
+    "paths": {
+      "#gallery/*": ["./library/examples/gallery/*"],
+      "@candlespan/core": ["./library/src/index.ts"],
+      "@candlespan/core/*": ["./library/src/*.ts"],
+      "@candlespan/toolbar/interval-menu": ["./library/src/menus/interval-menu.ts"],
+      "@candlespan/toolbar/chart-settings": ["./library/src/menus/chart-settings.ts"],
+      "@candlespan/toolbar/*": ["./library/src/*.ts"],
+      "@candlespan/indicators/volume": ["./library/src/volume.ts"],
+      "@candlespan/*": ["./library/src/*.ts"]
+    }
+  },
+  "include": ["*.ts", "src/env.d.ts", "src/chart", "test"],
+  "exclude": ["library", "vitest.config.ts"]
+}

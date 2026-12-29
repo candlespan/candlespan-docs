@@ -1,0 +1,259 @@
+// The built site in a browser: its chart, what is there without it, and what every page has to keep.
+import { createRequire } from 'node:module'
+import { expect, test, type Page } from '@playwright/test'
+import type axe from 'axe-core'
+import { ADDRESS, ANALYTICS } from '../release.ts'
+
+const AXE = createRequire(import.meta.url).resolve('axe-core/axe.min.js')
+const PATHS = ['/', '/docs/', '/docs/first-chart/', '/docs/datafeed/', '/docs/packages/', '/docs/frameworks/', '/licence/', '/api/', '/api/core/', '/examples/', '/examples/indicators/', '/not/there/']
+const PHONE = { width: 390, height: 844 }
+
+const frame = (page: Page) => page.locator('[data-demo]')
+const running = (page: Page) => expect(frame(page)).toHaveAttribute('data-state', 'running')
+const picture = (page: Page) => frame(page).locator('.shot:visible')
+
+test('the chart comes in place of its picture, with a price, and nothing moves', async ({ page, browserName }) => {
+  const wrong: string[] = []
+  page.on('pageerror', (error) => void wrong.push(String(error)))
+  // On a fast machine the chart would be there before the first look.
+  let goOn = () => {}
+  const seen = new Promise<void>((resolve) => (goOn = resolve))
+  await page.route(/\/_astro\/landing\.[^/]+\.js$/, async (route) => {
+    await seen
+    await route.continue()
+  })
+  await page.goto('/', { waitUntil: 'domcontentloaded' })
+  await expect(picture(page)).toHaveCount(1)
+  const before = await frame(page).boundingBox()
+  goOn()
+  await running(page)
+  await expect(frame(page).getByRole('group', { name: /ACME, 15s, \d/ })).toBeVisible()
+  await expect(picture(page)).toHaveCount(0)
+  expect(await frame(page).boundingBox()).toEqual(before)
+  expect(wrong).toEqual([])
+  if (browserName !== 'chromium') return
+  const shift = await page.evaluate(() => new Promise<number>((resolve) => new PerformanceObserver((list) => resolve(list.getEntries().reduce((sum, each) => sum + (each as unknown as { value: number }).value, 0))).observe({ type: 'layout-shift', buffered: true }) ?? setTimeout(() => resolve(0), 500)))
+  expect(shift).toBeLessThan(0.02)
+})
+
+test('the market sleeps out of sight, and the bars that it missed are there afterwards', async ({ page }) => {
+  await page.goto('/')
+  await running(page)
+  const price = () => frame(page).getByRole('group', { name: /ACME, 15s/ }).getAttribute('aria-label')
+  const first = await price()
+  await expect.poll(price).not.toBe(first)
+  await page.locator('.site-end').scrollIntoViewIfNeeded()
+  await expect(frame(page)).not.toBeInViewport()
+  // Asleep as soon as two looks with a longer time between them than its steps have are the same.
+  await expect.poll(async () => {
+    const one = await price()
+    await page.waitForTimeout(1500)
+    return (await price()) === one
+  }).toBe(true)
+  const asleep = await price()
+  await frame(page).scrollIntoViewIfNeeded()
+  await expect.poll(price).not.toBe(asleep)
+  await expect(frame(page).getByText('Not live')).toHaveCount(0)
+})
+
+test('without WebGL2 the picture stays, and the page says why', async ({ page }) => {
+  await page.addInitScript(() => {
+    for (const canvas of [HTMLCanvasElement.prototype, globalThis.OffscreenCanvas?.prototype]) {
+      if (!canvas) continue
+      const get = canvas.getContext as (...all: unknown[]) => unknown
+      Object.assign(canvas, { getContext(this: unknown, kind: string, ...others: unknown[]) { return kind === 'webgl2' ? null : get.call(this, kind, ...others) } })
+    }
+  })
+  await page.goto('/')
+  await expect(page.getByText('The interactive chart needs WebGL2.')).toBeVisible()
+  await expect(picture(page)).toHaveCount(1)
+  await expect(page.getByText('Drag to pan')).toBeHidden()
+})
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false })
+  test('there is the picture, the text, and all the code of an example', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.locator('noscript .failed')).toContainText('Enable JavaScript for the interactive chart.')
+    await expect(page.locator('noscript .failed')).toBeVisible()
+    await expect(picture(page)).toHaveCount(1)
+    await expect(page.getByRole('button', { name: /theme|Search/ })).toHaveCount(0)
+    await page.goto('/examples/first-chart/')
+    for (const text of ['modules: [volume()]', '<title>A first chart</title>', 'export function createMarket']) await expect(page.locator('.files').getByText(text).first()).toBeVisible()
+  })
+})
+
+test('the theme follows the system, then the button, also on the next page, and the chart keeps its place', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.goto('/')
+  await running(page)
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
+  await frame(page).getByRole('button', { name: '1m', exact: true }).click()
+  const chart = frame(page).getByRole('group', { name: /ACME, 1m, \d/ })
+  await expect(chart).toBeVisible()
+  await page.getByRole('button', { name: 'Use the dark theme' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(chart).toBeVisible()
+  await page.goto('/docs/datafeed/')
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+})
+
+test('a running example takes the look of the site, and keeps its place in time', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.goto('/examples/by-code/')
+  const example = page.frameLocator('iframe')
+  const root = example.locator('html')
+  await expect(root).toHaveAttribute('data-theme', 'light')
+  await expect(example.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+  const sight = example.locator('#sight')
+  await expect(sight).not.toBeEmpty()
+  const first = await sight.textContent()
+  await example.getByRole('button', { name: 'Year' }).click()
+  await expect(sight).not.toHaveText(first!)
+  const chart = example.locator('#chart [role=group]').first()
+  await expect(chart).toHaveCSS('background-color', 'rgb(255, 255, 255)')
+  const [handle, text] = [await chart.elementHandle(), await sight.textContent()]
+  await page.getByRole('button', { name: 'Use the dark theme' }).click()
+  await expect(root).toHaveAttribute('data-theme', 'dark')
+  await expect(chart).toHaveCSS('background-color', 'rgb(16, 17, 20)')
+  await expect(sight).toHaveText(text!)
+  expect(await chart.evaluate((now, before) => now === before, handle)).toBe(true)
+})
+
+test('search finds a guide by a name in its code', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Search docs' }).click()
+  await page.getByRole('searchbox').or(page.getByPlaceholder('Search docs')).first().fill('onReconnect')
+  await expect(page.getByRole('dialog').getByRole('link', { name: /Datafeed|Live|Rules/ }).first()).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
+test('the button copies exactly the code of the file', async ({ page, context, browserName }) => {
+  test.skip(browserName !== 'chromium', 'only Chromium lets a test read the clipboard')
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('/')
+  await page.locator('.spread.first').getByRole('button', { name: /copy/i }).click()
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toMatch(/^createChart\([^]*\n  modules: \[volume\(\)\],\n\}\)$/)
+})
+
+test('on a phone the menus open and close by key, and each leads on', async ({ page }) => {
+  await page.setViewportSize(PHONE)
+  await page.goto('/docs/first-chart/')
+  await page.getByRole('button', { name: 'Guides' }).press('Enter')
+  const guides = page.getByRole('navigation', { name: 'Guides' })
+  await expect(guides).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(guides).toBeHidden()
+  await page.getByRole('button', { name: 'Menu' }).press('Enter')
+  await page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: 'Examples' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Examples' })).toBeVisible()
+})
+
+test('the menu has the guides in groups that open, and beside the API its packages', async ({ page }) => {
+  await page.goto('/docs/volume/')
+  const guides = page.getByRole('navigation', { name: 'Guides' })
+  await expect(guides.getByRole('link', { name: 'Volume', exact: true })).toHaveAttribute('aria-current', 'page')
+  await expect(guides.getByRole('link', { name: 'Layouts' })).toBeHidden()
+  await guides.getByText('Keep a workspace').click()
+  await expect(guides.getByRole('link', { name: 'Layouts' })).toBeVisible()
+  await expect(page.getByRole('main').getByRole('link', { name: 'Next · Indicators' })).toBeVisible()
+  await page.goto('/changelog/')
+  await expect(page.getByRole('main').getByRole('link', { name: /^Next/ })).toHaveCount(0)
+  await page.goto('/api/indicators/volume/')
+  const packages = page.getByRole('navigation', { name: 'Packages' })
+  await expect(packages.getByRole('link', { name: 'indicators/volume', exact: true })).toHaveAttribute('aria-current', 'page')
+  await expect(packages.getByRole('link', { name: 'Layouts' })).toHaveCount(0)
+  await page.locator('.outline').getByRole('link', { name: 'VolumeSettings' }).click()
+  await expect(page.getByRole('heading', { name: 'VolumeSettings' })).toBeInViewport()
+  await expect(page.getByRole('main').getByRole('link', { name: 'Volume' }).first()).toHaveAttribute('href', /^\/docs\/volume\//)
+})
+
+test('a page of the API says what each field is for, and begins with its functions', async ({ page }) => {
+  await page.goto('/api/core/')
+  await expect(page.locator('main h2').first()).toHaveText('createChart')
+  await expect(page.locator('.outline a').nth(1)).toHaveText('createChart')
+  await expect(page.locator('main').getByText('CSS pixels per bar. Told when the zoom has rested for 300 ms.')).toBeVisible()
+  // A field stands to the right of its type, also where lines are broken.
+  const leftOf = (text: string) => page.locator('#ChartOptions + .expressive-code, :has(> #ChartOptions) + .expressive-code').getByText(text).first().evaluate((each) => each.getBoundingClientRect().left)
+  expect(await leftOf('symbol: string')).toBeGreaterThan((await leftOf('export')) + 5)
+  // The breaks are no part of a name.
+  await page.setViewportSize(PHONE)
+  await page.goto('/docs/packages/')
+  await expect(page.getByRole('cell', { name: '@candlespan/indicators/volume-studies' })).toBeVisible()
+})
+
+test('an address without a page leads on', async ({ page }) => {
+  expect((await page.goto('/docs/not-there/'))!.status()).toBe(404)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('No page is here')
+  await page.getByRole('main').getByRole('link', { name: 'Documentation' }).click()
+  await expect(page).toHaveURL(/\/docs\/$/)
+})
+
+test('search engines find the site only at its own address', async ({ page, request }) => {
+  const robots = await (await request.get('/robots.txt')).text()
+  const sitemap = (await request.get('/sitemap-index.xml')).status()
+  await page.goto('/docs/react/')
+  const [hidden, canonical] = [page.locator('meta[name=robots][content=noindex]'), page.locator('link[rel=canonical]')]
+  if (ADDRESS) {
+    await expect(hidden).toHaveCount(0)
+    await expect(canonical).toHaveAttribute('href', `${ADDRESS}/docs/react/`)
+    expect([robots, sitemap]).toEqual([`User-agent: *\nAllow: /\nSitemap: ${ADDRESS}/sitemap-index.xml\n`, 200])
+  } else {
+    await expect(hidden).toHaveCount(1)
+    await expect(canonical).toHaveCount(0)
+    expect([robots, sitemap]).toEqual(['User-agent: *\nAllow: /\n', 404])
+  }
+  await page.goto('/not/there/')
+  await expect(hidden).toHaveCount(1)
+})
+
+test('Google Analytics loads only after a yes, and a no is kept', async ({ page, context }) => {
+  test.skip(!ANALYTICS, 'has no ID yet')
+  const asked: string[] = []
+  await context.route(/google/, (route) => (asked.push(route.request().url()), route.fulfill({ contentType: 'text/javascript', body: '' })))
+  await page.goto('/docs/')
+  const question = page.getByRole('region', { name: 'Cookies' })
+  await question.getByRole('button', { name: 'No' }).click()
+  await page.reload()
+  await expect(question).toBeHidden()
+  expect(asked).toEqual([])
+  await page.getByRole('button', { name: 'Cookies' }).click()
+  await question.getByRole('button', { name: 'Yes' }).click()
+  await expect.poll(() => asked).toEqual([`https://www.googletagmanager.com/gtm.js?id=${ANALYTICS}`])
+  await page.goto('/')
+  await expect.poll(() => asked.length).toBe(2)
+  await expect(question).toBeHidden()
+})
+
+for (const path of PATHS) {
+  test(`${path} fits a phone, asks nobody else, and has no serious error of accessibility`, async ({ page, baseURL }) => {
+    const others: string[] = []
+    page.on('request', (request) => !request.url().startsWith(baseURL!) && !/^(data|blob):/.test(request.url()) && others.push(request.url()))
+    await page.goto(path)
+    if (await frame(page).count()) await running(page)
+    // A block of code that scrolls can be reached by key as soon as the page has a free moment.
+    await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('pre')].filter((pre) => pre.scrollWidth > pre.clientWidth && !pre.hasAttribute('tabindex')).length)).toBe(0)
+    await page.addScriptTag({ path: AXE })
+    for (const theme of ['dark', 'light']) {
+      await page.evaluate((theme) => void (document.documentElement.dataset.theme = theme), theme)
+      const found = await page.evaluate(async () => {
+        // The chart has tests of its own, and an example is a page of its own.
+        const { violations } = await (window as unknown as { axe: typeof axe }).axe.run({ exclude: ['.chart', 'iframe'] })
+        return violations.filter(({ impact }) => impact === 'serious' || impact === 'critical').flatMap(({ id, nodes }) => nodes.map(({ target }) => `${id}: ${target}`))
+      })
+      expect(found, theme).toEqual([])
+    }
+    await page.setViewportSize(PHONE)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(PHONE.width)
+    expect(others).toEqual([])
+  })
+}
+
+test('the example with the scripts finds its sandbox and its editor', async ({ page }) => {
+  test.setTimeout(120_000)
+  await page.goto('/examples/script-editor/run/')
+  await expect(page.frameLocator('[data-part=monaco]').locator('.monaco-editor').first()).toBeVisible({ timeout: 60_000 })
+  await page.getByRole('button', { name: 'Add to chart' }).click()
+  await expect(page.locator('[data-part=legend-row]').filter({ hasText: 'Trend' })).toHaveText(/\d\.\d\d(, late)?$/, { timeout: 40_000 })
+})

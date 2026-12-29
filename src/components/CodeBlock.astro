@@ -1,0 +1,13 @@
+---
+// The code of a file, with its name and a button that copies exactly this code.
+import { Code } from '@astrojs/starlight/components'
+
+interface Props {
+  code: string
+  name: string
+  title?: string
+}
+const { code, name, title = name } = Astro.props
+---
+
+<Code code={code.trimEnd()} lang={name.split('.').at(-1)!} title={title} />

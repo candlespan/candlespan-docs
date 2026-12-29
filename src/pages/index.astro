@@ -1,0 +1,122 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro'
+import ChartFrame from '../components/ChartFrame.astro'
+import CodeBlock from '../components/CodeBlock.astro'
+import Icon from '../components/Icon.astro'
+import Shot from '../components/Shot.astro'
+import Status from '../components/Status.astro'
+import facts from '../facts.json'
+
+const PARTS = [
+  {
+    ...{ example: 'indicators', title: 'Indicators', text: 'Put moving averages over the candles or an RSI below them.' },
+    alt: 'Candles with Bollinger Bands and two averages, marks at the highs and lows, and a stochastic oscillator in a pane below.',
+  },
+  {
+    ...{ example: 'drawings', title: 'Drawings', text: 'Draw a trend line and keep it after a reload.' },
+    alt: 'Candles with a trend line under rising lows, a level at the highest price, and a bar with drawing tools at the left.',
+  },
+  {
+    ...{ example: 'layouts', title: 'Saved layouts', text: 'Give a setup a name and switch back to it later.' },
+    alt: 'A chart with an open list of three saved layouts: Morning, Swing and Volume.',
+  },
+  {
+    ...{ example: 'several-charts', title: 'Linked charts', text: 'Share a symbol, an interval or a crosshair across charts.' },
+    alt: 'Four charts of ACME with 5 seconds, 15 seconds, 30 seconds and one minute for each candle, and one row of buttons for all.',
+  },
+]
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'Candlespan',
+    description: 'Embed live WebGL2 candlestick charts in any web app, with or without a framework, with your own price feed. Open source under Apache-2.0.',
+    template: 'splash',
+    head: [{ tag: 'title', content: 'Candlespan · TypeScript candlestick charts' }],
+  }}
+>
+  <div class="not-content">
+    <section class="intro">
+      <div>
+        <p class="flag"><Status isLong /></p>
+        <h1 id="_top">Candlestick charts<br /><em>for your data.</em></h1>
+      </div>
+      <div class="pitch">
+        <p>Candlespan is an open source TypeScript library for live financial charts. Bring your own prices and embed a WebGL2 chart in any web app, with or without a framework.</p>
+        <div class="actions">
+          <a class="pill main" href="/docs/first-chart/">Build a chart <Icon name="next" /></a>
+          <a class="pill" href="/examples/">View examples</a>
+        </div>
+      </div>
+    </section>
+
+    <ChartFrame demo="landing" source="/examples/front-page/" />
+
+    <section class="spread first">
+      <div class="copy">
+        <span class="tag">Quick start</span>
+        <h2>Start with a symbol and an interval.</h2>
+        <p>Give the chart a container with a height and a datafeed. This example is plain TypeScript. It makes up prices for ACME and draws a new candle every five seconds.</p>
+        <a class="forward" href="/examples/first-chart/">All the files <Icon name="next" /></a>
+        <a class="forward" href="/docs/frameworks/">Use it with a framework <Icon name="next" /></a>
+      </div>
+      <CodeBlock code={facts.excerpt} name="main.ts" title="main.ts · excerpt" />
+    </section>
+
+    <section class="parts">
+      <div class="copy">
+        <span class="tag">Examples</span>
+        <h2>Choose what goes on the chart.</h2>
+        <div>
+          <p>The core handles candles, history, pan and zoom. Add volume, drawing tools or saved layouts as you need them.</p>
+          <a class="forward" href="/examples/">All examples <Icon name="next" /></a>
+        </div>
+      </div>
+      <ul>
+        {
+          PARTS.map(({ example, title, text, alt }) => (
+            <li>
+              <a href={`/examples/${example}/`}>
+                <Shot name={example} alt={alt} />
+                <strong>{title}<Icon name="open" /></strong>
+                <span>{text}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="spread">
+      <div class="copy">
+        <span class="tag">Datafeed</span>
+        <h2>Connect your prices.</h2>
+        <p>Tell the chart when your feed disconnects. It marks prices “Not live” and asks for missed bars when the connection returns.</p>
+        <a class="forward" href="/docs/datafeed/">Connect a feed <Icon name="next" /></a>
+      </div>
+      <dl class="facts wide">
+        <div><dt><code>resolveSymbol</code></dt><dd>Give the chart a name, tick size, time zone and the intervals you support.</dd></div>
+        <div><dt><code>getBars</code></dt><dd>Send history oldest first. Use UTC milliseconds for the opening time of each bar.</dd></div>
+        <div><dt><code>subscribeBars</code></dt><dd>Send each update as a complete bar. Return a function that stops the subscription.</dd></div>
+      </dl>
+    </section>
+
+    <section class="spread">
+      <div class="copy">
+        <span class="tag">Technical details</span>
+        <h2>Before you ship.</h2>
+        <p>The chart runs in your page. You need no Candlespan account or server.</p>
+        <a class="forward" href="/docs/performance/">Performance tests <Icon name="next" /></a>
+      </div>
+      <dl class="facts">
+        <div><dt>Core</dt><dd>{facts.coreSize} kB minified and gzipped. No runtime dependencies. Optional packages <a href="/docs/packages/">add to that size</a>.</dd></div>
+        <div><dt>Speed</dt><dd>{facts.speed.chromium} frames per second in Chromium and {facts.speed.firefox} in Firefox, while a chart with 100,000 loaded bars, volume and four indicators moves. <a href="/docs/performance/">How we measured</a></dd></div>
+        <div><dt>Frameworks</dt><dd>None needed. If you use React, Vue, Svelte or Angular, there is <a href="/docs/frameworks/">a small package for each</a>.</dd></div>
+        <div><dt>Browsers</dt><dd>WebGL2 is required. <a href="/docs/browsers/">Check browser versions</a></dd></div>
+        <div><dt>Release</dt><dd>{!facts.released && 'Unpublished. '}0.1.x only fixes and adds, 0.2 may change names and options. <a href="/changelog/">Changelog</a></dd></div>
+        <div><dt>Licence</dt><dd><a href="/licence/">Apache-2.0</a></dd></div>
+        <div><dt>Security</dt><dd><a href="/security/">Report a vulnerability privately</a></dd></div>
+      </dl>
+    </section>
+  </div>
+</StarlightPage>

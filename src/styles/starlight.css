@@ -1,0 +1,63 @@
+/* Parts that Starlight brings, in our look: search, blocks of code, tabs, and the list of headings on a phone. */
+:root {
+  --sl-color-white: var(--ink); --sl-color-black: var(--paper); --sl-color-bg: var(--paper); --sl-color-text: var(--secondary);
+  --sl-color-gray-1: var(--ink); --sl-color-gray-2: var(--secondary); --sl-color-gray-3: var(--fine); --sl-color-gray-5: var(--line); --sl-color-gray-6: var(--inset);
+  --sl-color-accent: var(--blue); --sl-color-accent-high: var(--blue); --sl-color-accent-low: var(--selected); --sl-color-text-accent: var(--blue);
+  --sl-color-backdrop-overlay: #090b1166;
+  --sl-font: var(--sans); --sl-font-mono: var(--mono);
+  --sl-nav-height: 0rem; --sl-mobile-toc-height: 0rem; --sl-content-width: 100%; --sl-content-inline-start: 0rem;
+}
+.sl-container { max-width: none !important; }
+.sl-skip-link { z-index: 20; }
+
+site-search > button { width: 226px; height: 37px; gap: 9px; padding: 0 12px; border: 1px solid var(--line); border-radius: 100px; background: var(--inset); color: var(--secondary); font-size: 13px; }
+site-search > button:hover { background: var(--key); }
+site-search > button > kbd { margin-left: auto; padding: 1px 5px; border: 1px solid var(--line); border-radius: 5px; background: var(--paper); font: 12px/1.4 var(--mono); }
+site-search > button > kbd kbd { font: inherit; }
+site-search dialog { border-radius: 22px; background: var(--inset); }
+@media (max-width: 880px) {
+  site-search > button { justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; font-size: 20px; }
+  site-search > button > kbd { display: none !important; }
+  site-search > button > span { display: block !important; position: absolute; clip-path: inset(50%); }
+}
+
+/* A bar with the name of the file and the button, above each block of code. */
+.expressive-code { margin: 18px 0; }
+.spread .expressive-code { margin: 0; }
+.expressive-code .frame { overflow: hidden; border: 1px solid var(--line); border-radius: 17px; background: var(--inset); box-shadow: none; }
+.expressive-code .frame .header { display: flex; align-items: center; min-height: 46px; padding: 0 90px 0 17px; border: 0; border-bottom: 1px solid var(--line); background: none; }
+.expressive-code .frame .header::before, .expressive-code .frame .header::after { display: none; }
+.expressive-code .frame .header .title { position: static; padding: 0; border: 0; background: none; color: var(--secondary); font: 13px var(--mono); }
+.expressive-code .frame .header .title::after { display: none; }
+.expressive-code .frame pre { width: auto; margin: 0; border: 0; border-radius: 0; background: none; }
+.expressive-code .frame pre > code { padding: 19px 0; font: 13.5px/1.72 var(--mono); }
+/* The padding itself also has the indent of a line that is broken. */
+.expressive-code .frame .code { --ec-codePadInl: 21px; }
+.expressive-code .frame .copy { inset: 5px 9px auto auto; opacity: 1; }
+.expressive-code .frame .copy button { display: flex; align-items: center; gap: 6px; width: auto; height: 36px; padding: 0 8px; border-radius: 9px; opacity: 1; color: var(--secondary); }
+.expressive-code .frame .copy button:hover { color: var(--blue); }
+.expressive-code .frame .copy button div { display: none; }
+.expressive-code .frame .copy button::before { content: 'Copy'; position: static; inset: auto; border: 0; opacity: 1; font: 13px var(--sans); }
+.expressive-code .frame .copy button::after { position: static; inset: auto; width: 16px; height: 16px; order: -1; margin: 0; background: currentColor; }
+
+.files starlight-tabs { display: block; }
+.files .tablist-wrapper { overflow-x: auto; margin-bottom: 14px; scrollbar-width: thin; }
+.files [role='tablist'] { display: flex; gap: 18px; margin: 0; padding: 0; border-bottom: 1px solid var(--line); list-style: none; }
+.files [role='tab'] { display: block; padding: 11px 0; border: 0; border-bottom: 2px solid transparent; color: var(--secondary); font: 13px var(--mono); white-space: nowrap; }
+.files [role='tab'][aria-selected='true'] { border-color: var(--blue); color: var(--ink); font-weight: 400; }
+.files .tab { margin: 0; }
+
+mobile-starlight-toc nav { position: static; border: 0; background: none; }
+mobile-starlight-toc summary { width: max-content; height: 50px; margin-left: auto; padding: 0; border: 0; font-size: 14px; }
+mobile-starlight-toc .toggle { gap: 9px; padding: 0; border: 0; background: none; color: var(--secondary); }
+mobile-starlight-toc .display-current { display: none; }
+mobile-starlight-toc .dropdown { position: static; margin-top: 8px; border: 1px solid var(--line); border-radius: 14px; background: var(--inset); box-shadow: none; }
+mobile-starlight-toc a { padding-block: 10px !important; border: 0 !important; }
+@media (max-width: 620px) {
+  .expressive-code .frame pre > code { font-size: 12px; line-height: 1.7; }
+  .expressive-code .frame .code { --ec-codePadInl: 15px; }
+  .expressive-code .frame pre > code { min-width: 0; }
+  .expressive-code .frame .ec-line .code { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+/* Without a mouse Starlight shows them all the time. The list of headings has the same links. */
+@media (hover: none) { .sl-anchor-link { display: none; } }

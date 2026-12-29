@@ -1,0 +1,17 @@
+---
+const ICONS = {
+  search: '<circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
+  moon: '<path d="M21 13A9 9 0 1 1 11 3a8 8 0 0 0 10 10Z"/>',
+  menu: '<path d="M3 8h18M3 16h18"/>',
+  next: '<path d="M4 12h16m-7-7 7 7-7 7"/>',
+  open: '<path d="M5 19 19 5M6 5h13v13"/>',
+  right: '<path d="m9 6 6 6-6 6"/>',
+  file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm0 0v6h6M8 13h8m-8 4h6"/>',
+}
+interface Props {
+  name: keyof typeof ICONS
+}
+---
+
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" set:html={ICONS[Astro.props.name]} />

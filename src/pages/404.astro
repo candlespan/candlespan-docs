@@ -1,0 +1,29 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro'
+import Icon from '../components/Icon.astro'
+import { ADDRESS } from '../../release.ts'
+
+const LINKS = [
+  { href: '/docs/', title: 'Documentation', about: 'Guides by task, from a first chart to your own modules.' },
+  { href: '/examples/', title: 'Examples', about: 'Running charts next to their code.' },
+  { href: '/api/', title: 'API reference', about: 'Every type and function of the packages.' },
+]
+// Without an address every page has it already.
+const head = ADDRESS ? [{ tag: 'meta' as const, attrs: { name: 'robots', content: 'noindex' } }] : []
+---
+
+<StarlightPage frontmatter={{ title: 'No page is here', description: 'This address has no page.', template: 'splash', head }}>
+  <div class="not-content examples">
+    <h1 id="_top">No page is here</h1>
+    <p class="lead">The address is wrong, or the page has moved. Search with the button above, or go on from here:</p>
+    <ul class="list">
+      {
+        LINKS.map(({ href, title, about }) => (
+          <li>
+            <a href={href}><span><strong>{title}</strong><small>{about}</small></span><Icon name="next" /></a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</StarlightPage>

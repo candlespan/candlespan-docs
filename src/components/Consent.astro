@@ -1,0 +1,58 @@
+---
+// Google Analytics comes through Tag Manager and sets cookies, so nothing of it loads before somebody has said yes. Without an ID there is neither a question nor a request.
+import { ANALYTICS } from '../../release.ts'
+---
+
+{
+  ANALYTICS && (
+    <section class="consent" id="consent" data-id={ANALYTICS} aria-label="Cookies" hidden>
+      <p>May we count visits with Google Analytics? It sets cookies. <a href="https://policies.google.com/technologies/partner-sites">What Google does with the data</a></p>
+      <button class="pill" type="button" value="no">No</button>
+      <button class="pill" type="button" value="yes">Yes</button>
+    </section>
+  )
+}
+
+<script>
+  const KEY = 'candlespan-analytics'
+  const box = document.querySelector<HTMLElement>('#consent')
+  // Storage can be forbidden. Then the question comes again on the next page.
+  const kept = () => {
+    try {
+      return localStorage.getItem(KEY)
+    } catch {
+      return null
+    }
+  }
+  // The snippet that Google gives for the container.
+  function load(id: string): void {
+    const scope = window as unknown as { dataLayer: unknown[] }
+    scope.dataLayer = []
+    // Google's script reads the `arguments` object itself, and not an array.
+    function gtag(..._: unknown[]): void {
+      scope.dataLayer.push(arguments)
+    }
+    gtag('js', new Date())
+    document.head.append(Object.assign(document.createElement('script'), { async: true, src: `https://www.googletagmanager.com/gtm.js?id=${id}` }))
+  }
+  if (box) {
+    const id = box.dataset.id!
+    if (kept() === 'yes') load(id)
+    box.hidden = kept() !== null
+    document.querySelector('#cookies')?.addEventListener('click', () => (box.hidden = false))
+    for (const button of box.querySelectorAll('button')) {
+      button.addEventListener('click', () => {
+        const before = kept()
+        try {
+          localStorage.setItem(KEY, button.value)
+        } catch {}
+        box.hidden = true
+        if (button.value === 'yes' && before !== 'yes') load(id)
+        if (button.value === 'no' && before === 'yes') {
+          for (const name of document.cookie.split('; ').map((each) => each.split('=')[0]!)) if (/^_ga/.test(name)) document.cookie = `${name}=; Max-Age=0; path=/; domain=${location.hostname.replace(/^www\./, '')}`
+          location.reload() // the only way to stop a script that runs
+        }
+      })
+    }
+  }
+</script>

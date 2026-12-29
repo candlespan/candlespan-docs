@@ -1,0 +1,40 @@
+---
+import { TabItem, Tabs } from '@astrojs/starlight/components'
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro'
+import ChartFrame from '../../components/ChartFrame.astro'
+import CodeBlock from '../../components/CodeBlock.astro'
+import Icon from '../../components/Icon.astro'
+import facts from '../../facts.json'
+
+export function getStaticPaths() {
+  const frontPage = { name: 'front-page', title: 'The chart of the front page', about: 'Search, intervals, indicators and drawing tools, each loaded in a file of its own after the first candles.', files: facts.frontPage }
+  return [...facts.examples, frontPage].map((example) => ({ params: { name: example.name }, props: example }))
+}
+const { name, title, about, files } = Astro.props
+const isFrontPage = name === 'front-page'
+---
+
+<StarlightPage frontmatter={{ title: `${title} · Example`, description: about, template: 'splash' }}>
+  <div class="not-content examples">
+    <div class="crumb"><a href="/examples/">Examples</a></div>
+    <h1 id="_top">{title}</h1>
+    <p class="lead">{about}</p>
+    {
+      isFrontPage ? (
+        <ChartFrame demo="landing" source="#code" />
+      ) : (
+        <figure>
+          <iframe class="frame" src={`/examples/${name}/run/`} title={`Example: ${title}`} loading="lazy" />
+          <figcaption><span><span class="dot" />Simulated prices</span><a class="forward" href={`/examples/${name}/run/`}>Open alone <Icon name="open" /></a></figcaption>
+        </figure>
+      )
+    }
+    <h2 id="code">The code</h2>
+    <div class="files">
+      <Tabs>
+        {files.map((file) => <TabItem label={file.name}><CodeBlock code={file.code} name={file.name} /></TabItem>)}
+      </Tabs>
+    </div>
+    <noscript><style is:inline>[role='tabpanel'][hidden] { display: block !important; }</style></noscript>
+  </div>
+</StarlightPage>

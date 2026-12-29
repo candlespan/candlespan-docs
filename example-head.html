@@ -1,0 +1,19 @@
+<meta name="robots" content="noindex">
+<style>
+  :root[data-theme=light] { color-scheme: light; }
+  :root[data-theme=light] body { background: #fff; color: #181b22; }
+  :root[data-theme=light] header > button, :root[data-theme=light] header > :not(#row) button { border-color: #d3d7de; background: #f3f5f8; color: inherit; }
+  :root[data-theme=light] header > :not(#row) button[aria-pressed=true] { background: #dfe2e8; }
+</style>
+<script>
+  // As the page of the site around it. Alone: as chosen on the site, or as the system.
+  {
+    const page = document.documentElement
+    const set = (theme) => (page.dataset.theme = theme === 'light' ? 'light' : 'dark')
+    const around = window.parent === window ? undefined : window.parent.document.documentElement
+    if (around) {
+      set(around.dataset.theme)
+      new MutationObserver(() => set(around.dataset.theme)).observe(around, { attributeFilter: ['data-theme'] })
+    } else set(localStorage.getItem('starlight-theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'))
+  }
+</script>

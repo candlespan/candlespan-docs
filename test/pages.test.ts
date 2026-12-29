@@ -1,0 +1,160 @@
+// The pages of the website from the documents: a build is not needed here.
+import { existsSync, globSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { expect, test } from 'vitest'
+import { apiOf } from '../api.ts'
+import { wrongLinks } from '../check.ts'
+import { inOrder, withAnchors } from '../api-text.ts'
+import { addressOf, bodyOf, withAddresses, withBreaks, withNamedCode, type Source } from '../markdown.ts'
+import { entryPointsOf, wrongSizes } from '../packages.ts'
+import { guidesOf, type Page } from '../pages.ts'
+import { speedOf } from '../speed.ts'
+import { anchorsOf } from '../library/test/helpers/documents.ts'
+
+const root = fileURLToPath(new URL('../library/', import.meta.url))
+const FILES: Record<string, string> = {
+  'README.md': '# All\n\n## Start\n\nA\n\n```md\n## Real prices\n```\n\n## Real prices\n\nB\n\n## Browsers\n\nC\n',
+  'docs/feed.md': '# Feed\n\n## Rules\n\nD\n',
+  'docs/other.md': '# Other\n\n## Here\n',
+  'examples/gallery/first-chart/': '',
+}
+const source: Source = { read: (path) => FILES[path]!, isThere: (path) => path in FILES, anchorsOf, repository: 'https://host/us' }
+const page = (path: string, from: string, title: string, ...sections: string[]): Page => ({ path, from, title, description: '', ...(sections.length && { sections }) })
+const start = page('/docs/start/', 'README.md', 'Start', 'Start', 'Real prices')
+const browsers = page('/docs/browsers/', 'README.md', 'Browsers', 'Browsers')
+const feed = page('/docs/feed/', 'docs/feed.md', 'Feed')
+const pages = [start, browsers, feed]
+
+test('every page can be made from the documents of today, and every link of them leads somewhere', () => {
+  const real: Source = { read: (path) => readFileSync(root + path, 'utf8'), isThere: (path) => existsSync(root + path), anchorsOf, repository: 'https://host/us' }
+  const reports = globSync('api/*.md', { cwd: root })
+  const entries = entryPointsOf(real.read('README.md'))
+  const api = apiOf(reports, entries, real.read)
+  const all = [...guidesOf(real.read), ...api].flatMap(({ pages }) => pages)
+  for (const each of all) expect(withAddresses(bodyOf(each, real.read(each.from)), each, all, real).length, each.path).toBeGreaterThan(50)
+  expect(new Set(all.map(({ path }) => path)).size).toBe(all.length)
+  // The first package of the README, and each entry point of its table, has a page.
+  expect(api[0]!.label).toBe('core')
+  expect(entries.filter(({ name }) => !all.some(({ title }) => title === name))).toEqual([])
+  expect(speedOf(real.read('docs/performance.md')).chromium).toMatch(/^\d+/)
+})
+
+test('a page has its sections only, and no title twice', () => {
+  expect(bodyOf(start, FILES['README.md']!)).toBe('A\n\n```md\n## Real prices\n```\n\n## Real prices\n\nB\n\n')
+  expect(bodyOf(feed, FILES['docs/feed.md']!)).toBe('## Rules\n\nD\n')
+  expect(() => bodyOf(page('/x/', 'README.md', 'X', 'Gone'), FILES['README.md']!)).toThrow('README.md has no section "Gone"')
+})
+
+test.each([
+  ['../README.md#real-prices', '/docs/start/#real-prices'],
+  ['../README.md#browsers', '/docs/browsers/'], // the title of that page
+  ['../README.md', 'https://host/us/blob/main/README.md'], // no page has all of it
+  ['#rules', '#rules'],
+  ['other.md#here', 'https://host/us/blob/main/docs/other.md#here'],
+  ['../examples/gallery/first-chart/', '/examples/first-chart/'],
+  ['https://else.where/', 'https://else.where/'],
+])('%s leads to %s', (target, address) => {
+  expect(addressOf(target, feed, pages, source)).toBe(address)
+})
+
+test('a link to nothing stops the build, and code stays as it is', () => {
+  expect(() => withAddresses('[a](gone.md)', feed, pages, source)).toThrow('docs/feed.md: nothing is at gone.md')
+  expect(() => withAddresses('[a](other.md#gone)', feed, pages, source)).toThrow('nothing is at other.md#gone')
+  const code = '`[a](gone.md)`\n\n```md\n[a](gone.md)\n```\n'
+  expect(withAddresses(code, feed, pages, source)).toBe(code)
+})
+
+test('a block of code has the name of its file or language', () => {
+  expect(withNamedCode('The whole `src/main.ts`:\n\n```ts\na\n```\n\nSee `b.ts`.\n\n```ts\nb\n```\n')).toBe('The whole `src/main.ts`:\n\n```ts title="src/main.ts"\na\n```\n\nSee `b.ts`.\n\n```ts title="TypeScript"\nb\n```\n')
+})
+
+const TABLE = '| Package | What you import | kB | |\n|---|---|---|---|\n| `@candlespan/core` | `@candlespan/core` | 60 | Candles |\n| | [`@candlespan/core/a`, `@candlespan/core/b`](docs/a.md#x) | 4, 5 | Two |\n| `@candlespan/feed` | [`@candlespan/feed`](docs/feed.md) | 9 | Prices |\n'
+
+test('the table of the README gives the entry points, and a size that is not true any more is found', () => {
+  const entries = entryPointsOf(TABLE)
+  expect(entries.map(({ name, guide, kilobytes }) => [name, guide, kilobytes])).toEqual([
+    ['@candlespan/core', undefined, 60],
+    ['@candlespan/core/a', 'docs/a.md#x', 4],
+    ['@candlespan/core/b', 'docs/a.md#x', 5],
+    ['@candlespan/feed', 'docs/feed.md', 9],
+  ])
+  const sizes = '@candlespan/core: 180.0 kB minified, 60.4 kB gzip\n@candlespan/core/a adds 9 kB minified, 4.9 kB gzip\n@candlespan/core/b adds 9 kB minified, 6.1 kB gzip\n'
+  expect(wrongSizes(entries, sizes)).toEqual(['README.md: @candlespan/core/b has 6.1 kB, not 5', 'README.md: test/size.ts does not measure @candlespan/feed'])
+})
+
+test('the API has a page for each entry point, also for one without a row in the README', () => {
+  const reports: Record<string, string> = { 'api/feed.md': '## @candlespan/feed\n\n## @candlespan/feed/more\n', 'api/core.md': '# Core\n\n## @candlespan/core\n\n## @candlespan/core/inside\n' }
+  const made = apiOf(Object.keys(reports), entryPointsOf(TABLE), (path) => reports[path]!)
+  expect(made.map(({ label }) => label)).toEqual(['core', 'feed'])
+  expect(made.flatMap(({ pages }) => pages.map(({ path, guide, description }) => [path, guide, description]))).toEqual([
+    ['/api/core/', 'docs/options.md', 'Candles.'],
+    ['/api/core/inside/', 'docs/modules.md', 'For authors of modules.'],
+    ['/api/feed/', 'docs/feed.md', 'Prices.'],
+    ['/api/feed/more/', 'docs/feed.md', 'Belongs to @candlespan/feed.'],
+  ])
+})
+
+const REPORT = `\`\`\`ts
+export interface Alone {
+  /**
+   * One
+   * two.
+   *
+   * Three.
+   */
+  a: 1;
+}
+/** A list. */
+export const list: 1;
+export { Other } from 'other'
+export interface Options {
+  /** Kept. */
+  b: 1;
+}
+/** Makes it. Not like Alone. */
+export function make(options: Options): Result;
+export function make(): Result;
+export interface Result { c: 1 }
+// Not exported:
+type Inner = 1;
+\`\`\`
+`
+
+test('a page of the API has functions first, then the types that they name, then the rest by alphabet', () => {
+  const starts = (text: string) => text.split('\n').filter((line) => /^(export|type) /.test(line)).map((line) => /^(export )?\S+ \w+/.exec(line)![0])
+  expect(starts(inOrder(REPORT))).toEqual(['export function make', 'export function make', 'export interface Options', 'export interface Result', 'export interface Alone', 'export const list', 'export { Other', 'type Inner'])
+  expect(inOrder(REPORT)).toContain('/** Makes it. Not like Alone. */\nexport function make(options')
+  // Nothing is lost.
+  expect(inOrder(REPORT).split('\n').sort()).toEqual(REPORT.split('\n').sort())
+  expect([...withAnchors(REPORT).matchAll(/<h2 id="(\w+)">/g)].map(([, id]) => id)).toEqual(['make', 'Options', 'Result', 'Alone', 'list'])
+})
+
+test('a comment on a page of the API is broken by the page and not by its source', () => {
+  expect(withAnchors(REPORT)).toContain('  /** One two.\n   *\n   * Three. */\n  a: 1;')
+})
+
+test('the name of an entry point may break after a slash, but not in a block of code, a heading or an address', () => {
+  expect(withBreaks('`@candlespan/core/a-b` and [@candlespan/core](/api/@candlespan/core)')).toBe('<code>@candlespan/<wbr>core/<wbr>a-b</code> and [@candlespan/<wbr>core](/api/@candlespan/core)')
+  for (const same of ['## @candlespan/core', "```ts\nimport '@candlespan/core'\n```", "`import '@candlespan/core'`"]) expect(withBreaks(same)).toBe(same)
+})
+
+test('a file that is no Markdown becomes paragraphs', () => {
+  expect(bodyOf(page('/licence/', 'LICENSE', 'Licence'), '\n   1. One\n      two.\n\n   Three\n')).toBe('1\\. One two.\n\nThree\n')
+})
+
+test('the check of a built site finds a dead link, a dead anchor and a file from elsewhere', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'candlespan-site-'))
+  try {
+    mkdirSync(join(folder, 'a'))
+    writeFileSync(join(folder, 'index.html'), '<a href="/a/#here">x</a><a href="/a/#gone">x</a><a href="/b/">x</a><a href="https://else.where/">x</a><script src="https://else.where/x.js"></script>')
+    writeFileSync(join(folder, 'a/index.html'), '<h2 id="here">x</h2><a href="../">x</a><img src="none.webp">')
+    expect(wrongLinks(folder).sort()).toEqual(['a/index.html: none.webp', 'index.html: /a/#gone', 'index.html: /b/', 'index.html: https://else.where/x.js'])
+    // A link to the address of the site has to be right too.
+    writeFileSync(join(folder, 'index.html'), '<link rel="canonical" href="https://us.example/"><a href="https://us.example/b/">x</a>')
+    expect(wrongLinks(folder, 'https://us.example').sort()).toEqual(['a/index.html: none.webp', 'index.html: https://us.example/b/'])
+  } finally {
+    rmSync(folder, { recursive: true })
+  }
+})

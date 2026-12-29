@@ -1,0 +1,34 @@
+---
+// The picture of a chart, and the chart itself as soon as it runs. The place is as large from the beginning.
+import Icon from './Icon.astro'
+import Shot from './Shot.astro'
+
+interface Props {
+  demo: 'landing' | 'first'
+  source: string
+}
+const { demo, source } = Astro.props
+const ALT = {
+  landing: 'A chart with made-up prices of ACME: hollow blue candles rise, solid ochre ones fall, with two moving averages, volume below, drawing tools at the left and buttons above.',
+  first: 'A chart with made-up prices of ACME: hollow blue candles rise, solid ochre ones fall, and volume is below.',
+}
+---
+
+<figure class="not-content" data-demo={demo}>
+  <div class="frame">
+    <div class="stage">
+      <Shot name={demo} alt={ALT[demo]} hasSmall />
+      <div class="chart"></div>
+    </div>
+    <p class="failed" role="status"></p>
+    <noscript><p class="failed shown">Chart preview. Enable JavaScript for the interactive chart.</p></noscript>
+  </div>
+  <figcaption>
+    <span><span class="dot"></span>Simulated prices<span class="play"> · Drag to pan, pinch or use + and − to zoom</span></span>
+    <a class="forward" href={source}>View source <Icon name="open" /></a>
+  </figcaption>
+</figure>
+
+<script>
+  import '../chart/frame.ts'
+</script>

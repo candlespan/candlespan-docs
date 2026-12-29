@@ -1,0 +1,35 @@
+---
+import { ANALYTICS, NPM } from '../../release.ts'
+import facts from '../facts.json'
+import { isApi } from '../route.ts'
+import Brand from './Brand.astro'
+import Consent from './Consent.astro'
+import Icon from './Icon.astro'
+
+const { hasSidebar } = Astro.locals.starlightRoute
+const menu = isApi(Astro.url.pathname) ? 'Packages' : 'Guides'
+---
+
+<header><slot name="header" /></header>
+{
+  hasSidebar ? (
+    <div class="docwrap">
+      <div class="docstrip">
+        <button type="button" popovertarget="starlight__sidebar"><Icon name="menu" /> {menu}</button>
+      </div>
+      <div class:list={['docgrid', { packages: Astro.url.pathname === '/docs/packages/' }]}>
+        <nav class="sidebar sheet" id="starlight__sidebar" popover aria-label={menu}><slot name="sidebar" /></nav>
+        <slot />
+      </div>
+    </div>
+  ) : (
+    <div class="wrap"><slot /></div>
+  )
+}
+<footer class="site-end">
+  <div class:list={['foot', hasSidebar ? 'docwrap' : 'wrap']}>
+    <Brand />
+    <a href="/docs/">Docs</a><a href="/changelog/">Changelog</a><a href="/licence/">Apache-2.0</a><a href="/security/">Security</a><a href={facts.repository}>GitHub</a><a href={NPM}>npm</a>{ANALYTICS && <button class="needs-js" type="button" id="cookies">Cookies</button>}
+  </div>
+</footer>
+<Consent />

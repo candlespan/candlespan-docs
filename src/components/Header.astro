@@ -1,0 +1,55 @@
+---
+import Search from '@astrojs/starlight/components/Search.astro'
+import Brand from './Brand.astro'
+import Icon from './Icon.astro'
+import facts from '../facts.json'
+import { NPM } from '../../release.ts'
+
+const LINKS = [
+  ['/docs/', 'Docs'],
+  ['/examples/', 'Examples'],
+  ['/api/', 'API'],
+  ['/changelog/', 'Changelog'],
+  [facts.repository, 'GitHub'],
+  [NPM, 'npm'],
+] as const
+const path = Astro.url.pathname
+const isHere = (href: string) => path.startsWith(href)
+---
+
+<div class:list={['bar', Astro.locals.starlightRoute.hasSidebar ? 'docwrap' : 'wrap']}>
+  <Brand />
+  <nav aria-label="Main" class="global">
+    {LINKS.map(([href, label]) => <a href={href} aria-current={isHere(href) ? 'page' : undefined}>{label}</a>)}
+  </nav>
+  <div class="tools">
+    <Search />
+    <button class="round needs-js" type="button" id="theme" aria-label="Switch theme"><Icon name="sun" /><Icon name="moon" /></button>
+    <button class="round small-only" type="button" popovertarget="site-menu" aria-label="Menu"><Icon name="menu" /></button>
+  </div>
+</div>
+<nav id="site-menu" class="sheet" popover aria-label="Menu">
+  {LINKS.map(([href, label]) => <a href={href} aria-current={isHere(href) ? 'page' : undefined}>{label}</a>)}
+</nav>
+<noscript><style is:inline>.needs-js, site-search { display: none !important; }</style></noscript>
+
+<script>
+  // The button is called what it shows, so that somebody who speaks to the computer finds it.
+  const search = document.querySelector('site-search > button')!
+  search.removeAttribute('aria-label')
+  search.querySelector('span')!.removeAttribute('aria-hidden')
+
+  const root = document.documentElement
+  const button = document.querySelector<HTMLButtonElement>('#theme')!
+  const other = () => (root.dataset.theme === 'light' ? 'dark' : 'light')
+  const say = () => button.setAttribute('aria-label', `Use the ${other()} theme`)
+  say()
+  button.addEventListener('click', () => {
+    root.dataset.theme = other()
+    // The key that Starlight reads before it draws a page. Storage can be forbidden.
+    try {
+      localStorage.setItem('starlight-theme', root.dataset.theme!)
+    } catch {}
+    say()
+  })
+</script>
