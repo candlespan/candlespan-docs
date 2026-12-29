@@ -36,4 +36,11 @@ const [href, start] = isApi(Astro.url.pathname) ? [`${facts.base}/api/`, 'API re
 {/* Sections out of the middle of a document have no first sentence of their own, and a chart needs one above it. */}
 {(page?.sections || page?.demo) && <p class="lead">{page.description}</p>}
 {/* The code of this chart fits the newest version only. */}
-{page?.demo && !facts.base && <ChartFrame demo={page.demo} />}
+{
+  page?.demo && !facts.base && (
+    <>
+      <p class="preview" data-pagefind-ignore>Preview with volume, in candles of 5 seconds. The first code below has no volume, and its candles are of one minute. <a href={page.demo === 'first' ? '#quick-start' : '#run-the-complete-example'}>Jump to the minimal example</a></p>
+      <ChartFrame demo={page.demo} />
+    </>
+  )
+}

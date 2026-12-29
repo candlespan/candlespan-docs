@@ -118,6 +118,17 @@ test('try: a layout keeps its type of chart beside another one, also after a rel
   await expect(type('Line')).toBeVisible()
 })
 
+for (const [path, anchor] of [['/docs/first-chart/', '#quick-start'], ['/docs/react/', '#run-the-complete-example']] as const) {
+  test(`above the chart of ${path} stands what it shows, and a link to the code that is pasted first`, async ({ page }) => {
+    await page.goto(path)
+    const link = page.getByRole('main').getByRole('link', { name: 'Jump to the minimal example' })
+    await expect(page.getByText('Preview with volume')).toBeVisible()
+    await link.click()
+    await expect(page).toHaveURL(`${path}${anchor}`)
+    await expect(page.locator(anchor)).toBeInViewport()
+  })
+}
+
 test('an example, its guide and its page of the API lead to each other', async ({ page }) => {
   await page.goto('/examples/drawings/')
   const main = page.getByRole('main')

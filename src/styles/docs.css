@@ -63,6 +63,9 @@ main h1 { margin: 0 0 16px; font-size: 48px; overflow-wrap: anywhere; }
 /* Each import begins with the name of its package. */
 .packages :is(th, td):first-child { display: none; }
 .packages :is(th, td):nth-child(2) { padding-inline-start: 0; overflow-wrap: anywhere; }
+.preview { margin: 0; color: var(--secondary); font-size: 14px; text-wrap: pretty; }
+.preview a { color: var(--blue); text-decoration: underline color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: 0.2em; }
+.preview + figure[data-demo] { margin-top: 14px; }
 main figure[data-demo] { margin: 24px 0 34px; }
 .docgrid .stage { height: 302px; }
 .docgrid .frame { border-radius: 16px; }
