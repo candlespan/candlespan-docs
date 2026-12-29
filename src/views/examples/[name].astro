@@ -7,17 +7,16 @@ import Icon from '../../components/Icon.astro'
 import facts from '../../facts.json'
 
 export function getStaticPaths() {
-  const frontPage = { name: 'front-page', title: 'The chart of the front page', about: 'Search, intervals, indicators and drawing tools, each loaded in a file of its own after the first candles.', files: facts.frontPage }
-  return [...facts.examples, frontPage].map((example) => ({ params: { name: example.name }, props: example }))
+  return [...facts.examples, facts.frontPage].map((example) => ({ params: { name: example.name }, props: example }))
 }
-const { name, title, about, files } = Astro.props
+const { name, title, heading, description, about, files } = Astro.props
 const isFrontPage = name === 'front-page'
 ---
 
-<StarlightPage frontmatter={{ title: `${title} · Example`, description: about, template: 'splash' }}>
+<StarlightPage frontmatter={{ title: heading, description, template: 'splash' }}>
   <div class="not-content examples">
     <div class="crumb"><a href="/examples/">Examples</a></div>
-    <h1 id="_top">{title}</h1>
+    <h1 id="_top">{heading}</h1>
     <p class="lead">{about}</p>
     {
       isFrontPage ? (

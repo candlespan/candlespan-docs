@@ -153,7 +153,7 @@ test('on a phone the menus open and close by key, and each leads on', async ({ p
   await expect(guides).toBeHidden()
   await page.getByRole('button', { name: 'Menu' }).press('Enter')
   await page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: 'Examples' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Examples' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Interactive candlestick chart examples' })).toBeVisible()
 })
 
 test('the menu has the guides in groups that open, and beside the API its packages', async ({ page }) => {
@@ -212,6 +212,19 @@ test('search engines find the site only at its own address', async ({ page, requ
   }
   await page.goto('/not/there/')
   await expect(hidden).toHaveCount(1)
+})
+
+test('every page has a title and a description of its own', () => {
+  const folder = join(import.meta.dirname, '../dist')
+  const files = globSync('**/index.html', { cwd: folder }).filter((file) => !/^v\d|\/run\/|candlespan-monaco/.test(file))
+  expect(files.length).toBeGreaterThan(100)
+  const texts = files.map((file) => {
+    const html = readFileSync(join(folder, file), 'utf8')
+    const [title, description] = [/<title>(.*?)<\/title>/, /<meta name="description" content="(.*?)"/].map((pattern) => pattern.exec(html)?.[1] ?? '')
+    expect(description!.length, file).toBeGreaterThan(50)
+    return [title, description]
+  })
+  for (const i of [0, 1]) expect(new Set(texts.map((each) => each[i])).size).toBe(files.length)
 })
 
 test('Google Analytics starts only after a yes, and a no is kept', async ({ page }) => {

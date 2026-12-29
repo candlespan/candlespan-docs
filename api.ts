@@ -25,7 +25,7 @@ export function apiOf(reports: readonly string[], rows: readonly EntryPoint[], r
       pages: [...read(from).matchAll(/^## (@candlespan\/\S+)$/gm)].map(([, title]): Page => {
         const { about, guide = 'docs/options.md' } = rowOf(title!, rows)
         // Starlight writes every address in small letters: that of i18n/zh-CN too.
-        return { path: `/api/${shortOf(title!).toLowerCase()}/`, from, sections: [title!], title: title!, label: shortOf(title!), description: /[.!]$/.test(about) ? about : `${about}.`, guide }
+        return { path: `/api/${shortOf(title!).toLowerCase()}/`, from, sections: [title!], title: title!, label: shortOf(title!), heading: `${title} API reference`, description: /[.!]$/.test(about) ? about : `${about}.`, guide }
       }),
     }))
     .sort((a, b) => placeOf(a) - placeOf(b))

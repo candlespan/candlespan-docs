@@ -7,9 +7,12 @@ export interface Page {
   readonly from: string
   /** Only these headings of level 2, with what is below them. Missing: the whole document. */
   readonly sections?: readonly string[]
+  /** Its short name: in lists, and in the menu without a label. */
   readonly title: string
   /** In the menu, when the title is too long for it. */
   readonly label?: string
+  /** Of the page itself and of its window. It says what the page is about to somebody who comes from a search. */
+  readonly heading: string
   /** For a search engine, and the first lines of a page that has only some sections. */
   readonly description: string
   /** The chart above the text. */
@@ -38,108 +41,108 @@ export const addressIn = ({ base, paths }: Version, path: string) => `${base}${p
 /** Without a title the page has that of its document. */
 type Entry = Omit<Page, 'title' | 'guide'> & { readonly title?: string }
 
-/** docs/NAME.md at /docs/NAME/. */
-const guide = (name: string, description: string, label?: string): Entry => ({ path: `/docs/${name}/`, from: `docs/${name}.md`, description, ...(label && { label }) })
-const readme = (name: string, title: string, description: string, sections = [title]): Entry => ({ path: `/docs/${name}/`, from: 'README.md', title, description, sections })
+/** docs/NAME.md at /docs/NAME/. A heading has at most 47 characters, so that a search shows it with the name of the site, and a description 160. */
+const guide = (name: string, heading: string, description: string, label?: string): Entry => ({ path: `/docs/${name}/`, from: `docs/${name}.md`, heading, description, ...(label && { label }) })
+const readme = (name: string, title: string, heading: string, description: string, sections = [title]): Entry => ({ path: `/docs/${name}/`, from: 'README.md', title, heading, description, sections })
 
 const GROUPS: readonly { readonly label: string; readonly pages: readonly Entry[] }[] = [
   {
     label: 'Start',
     pages: [
       {
-        ...readme('first-chart', 'A first chart', 'Draw candles with prices that the page makes up itself, so you can try it without a server or an API key. Then connect real ones.', ['Quick start', 'Real prices', 'Work with the chart']),
+        ...readme('first-chart', 'A first chart', 'Build a candlestick chart in TypeScript', 'Create a working candlestick chart with simulated prices, then connect a live datafeed. Includes the HTML and TypeScript you need.', ['Quick start', 'Real prices', 'Work with the chart']),
         demo: 'first',
       },
-      guide('using-modules', 'How to put volume, indicators and other parts on a chart, load them later, call them from your page, and what happens when one fails.'),
-      guide('embedding', 'The height of the chart, hidden tabs, pages without a bundler, shadow roots, frames, a strict Content Security Policy and native apps.', 'Embedding'),
+      guide('using-modules', 'Add volume, indicators and tools to a chart', 'Put volume, indicators and other modules on a candlestick chart, load them later, call them from your page, and see what happens when one fails.'),
+      guide('embedding', 'Embed a candlestick chart in any web page', 'The height of the chart, hidden tabs, iframes, shadow roots and native apps, a page without a bundler, and a strict Content Security Policy.', 'Embedding'),
     ],
   },
   {
     label: 'Frameworks',
     pages: [
-      readme('frameworks', 'With or without a framework', 'The chart needs no framework and works with any. For React, Vue, Svelte and Angular there is a small package each.', ['React', 'Vue', 'Svelte', 'Angular', 'Other frameworks']),
-      guide('react', 'A whole App.tsx with a candlestick chart, its props, a theme that switches, the ref, and Next.js.'),
-      guide('vue', 'A whole App.vue with a candlestick chart, the composable useChart, volume, saving, and Nuxt.'),
-      guide('svelte', 'A whole App.svelte with a candlestick chart, the attachment, volume, saving, and SvelteKit.'),
-      guide('angular', 'A whole app.ts with a candlestick chart, the component and its options, zone.js, and rendering on a server.'),
+      readme('frameworks', 'With or without a framework', 'Candlestick charts for JavaScript frameworks', 'The chart works with any framework or with none. Find the install command and a short example for React, Vue, Svelte and Angular.', ['React', 'Vue', 'Svelte', 'Angular', 'Other frameworks']),
+      guide('react', 'React candlestick chart with TypeScript', 'Build a live candlestick chart in React 18 or 19. Copy a complete App.tsx and learn how to use props, refs, themes and Next.js.'),
+      guide('vue', 'Vue 3 candlestick chart with TypeScript', 'Create a live candlestick chart in Vue 3.5 or newer with useChart. Includes a complete App.vue, volume, saved settings and Nuxt.'),
+      guide('svelte', 'Svelte 5 candlestick chart', 'Create a live candlestick chart with an attachment for Svelte 5.32 or newer. Copy App.svelte, add volume, save settings and use SvelteKit.'),
+      guide('angular', 'Angular candlestick chart component', 'Embed a live candlestick chart in Angular 20, 21 or 22. Includes a complete component, chart options, zone.js and server rendering.'),
     ],
   },
   {
     label: 'Connect prices',
     pages: [
-      guide('datafeed', 'The three functions that give a chart its history and live bars, their rules, and how to say that the connection is lost.'),
-      guide('market-info', 'Show whether the market is open, when that changes, its hours, a halt, and rows of your own.'),
-      guide('events', 'Trades, dividends, earnings, splits, news and kinds of your own, at the bars where they belong.'),
-      { ...guide('tradingview', 'Wrap a datafeed that you have written for the TradingView charting library, and move a page over.', 'Feed adapter'), path: '/docs/feed-adapter/' },
+      guide('datafeed', 'Connect live market data to a candlestick chart', 'Give a chart its history and live OHLC bars with three TypeScript functions. Covers their rules, lost connections, gaps and common errors.'),
+      guide('market-info', 'Show market status and hours on a chart', 'Show traders whether the market is open, when that changes, its trading hours, a halt, and rows of your own.'),
+      guide('events', 'Show trades, dividends and earnings on a chart', 'Mark trades, dividends, earnings, splits, news and events of your own on a candlestick chart, at the bars where they belong.'),
+      { ...guide('tradingview', 'Reuse a TradingView Charting Library datafeed', 'Wrap the datafeed you wrote for the TradingView Charting Library. See which settings map, what cannot be moved, and the steps to move a page.', 'Feed adapter'), path: '/docs/feed-adapter/' },
     ],
   },
   {
     label: 'Configure',
     pages: [
-      guide('options', 'Every option with its default, how to change it while the chart runs, the state, the errors, the keys, and accessibility.'),
-      guide('view', 'Read and set the times and prices that are in sight, and hear of each change and of a press.', 'The view'),
-      guide('theme-and-language', 'Dark, light, colors of your own, several themes, twelve languages, and one of your own.'),
-      guide('chart-types', 'Bars, a line, an area, a baseline and Heikin-Ashi in place of candles, and a type of your own.'),
-      guide('scales', 'Prices on a logarithm, in percent, or as an index that begins at 100.'),
-      guide('compare', 'Other symbols over that of the chart, as lines in percent, also from several datafeeds.', 'Compare'),
+      guide('options', 'Chart options, state, errors and accessibility', 'Every option with its default, and how to change it while the chart runs. Also the state, the error codes, the keys and accessibility.'),
+      guide('view', 'Control the visible range of a chart by code', 'Read and set the times and prices that are in sight, and get a callback for each change and for a press on the chart.', 'The view'),
+      guide('theme-and-language', 'Chart themes, colors and languages', 'Use a dark, a light or your own theme, change it while the chart runs, and show the chart in one of twelve languages or in one of your own.'),
+      guide('chart-types', 'Line, bar, area and Heikin-Ashi charts', 'Show the same prices as bars, a line, an area, a baseline or Heikin-Ashi in place of candles, and write a chart type of your own.'),
+      guide('scales', 'Logarithmic, percent and indexed price scales', 'Put prices on a logarithmic scale, or show them in percent or as an index that begins at 100, from the menu or from your code.'),
+      guide('compare', 'Compare symbols on a candlestick chart', 'Add other symbols over a candlestick chart as lines in percent. They can come from several datafeeds, and traders add and remove them.', 'Compare'),
     ],
   },
   {
     label: 'Studies and tools',
     pages: [
-      guide('volume', 'Columns with the volume of each bar, in a pane below the candles or behind them.'),
-      guide('indicators', 'SMA, RSI, MACD, Bollinger Bands and more on the chart, sets of them, and how to write one or calculate it on your server.'),
-      guide('volume-studies', 'Volume profiles of the bars in view, of a session or of a range, and the average price since a bar.'),
-      guide('drawings', 'Trend lines, levels, channels, Fibonacci levels and other tools, what is saved, and a tool of your own.'),
-      guide('alerts', 'A line with a bell at each price that a trader waits for. Your server watches the prices, or the open page does.'),
+      guide('volume', 'Add volume to a candlestick chart', 'Show the volume of each bar as a column, in a pane below the candles or behind them, in gray or in the colors of the candles.'),
+      guide('indicators', 'Technical indicators for candlestick charts', 'Add SMA, RSI, MACD, Bollinger Bands and more to a chart. Save what a trader sets, write your own indicators or calculate them on your server.'),
+      guide('volume-studies', 'Volume profiles and anchored VWAP', 'Show visible-range, session and fixed-range volume profiles, estimated from your bars, or the VWAP from a bar that a trader picks.'),
+      guide('drawings', 'Candlestick chart drawing tools', 'Add trend lines, Fibonacci levels, channels and other drawing tools. Save drawings between visits and create tools of your own.'),
+      guide('alerts', 'Price alerts on a candlestick chart', 'Let traders set price alerts as lines with a bell. Your server watches the prices, or the open page does without one.'),
     ],
   },
   {
     label: 'Scripts of traders',
     pages: [
-      guide('script-editor', 'Traders write an indicator in TypeScript beside the chart. How to add the editor, and where the scripts are stored. Experimental.', 'The editor'),
-      guide('sandbox', 'The file in which scripts run: how to serve it, what it keeps a script away from, and what it does not. Experimental.', 'The sandbox'),
-      guide('scripts-on-your-server', 'Run a script on a server of yours in place of the browser, and what you have to isolate there. Experimental.', 'On your server'),
+      guide('script-editor', 'Let traders write indicators in TypeScript', 'Experimental. Add an editor beside the chart in which traders write indicators, and store their scripts in the browser or on your server.', 'The editor'),
+      guide('sandbox', 'The sandbox for scripts of traders', 'Experimental. How to serve the file in which scripts run, what it keeps a script away from, and what it does not. Not audited by others yet.', 'The sandbox'),
+      guide('scripts-on-your-server', 'Run scripts of traders on your own server', 'Experimental. Run a script on a server of yours in place of the browser, get its values onto the chart, and see what you have to isolate.', 'On your server'),
     ],
   },
   {
     label: 'Add controls',
     pages: [
-      guide('symbol-search', 'A field above the chart with matches from your own search function.'),
-      guide('quote', 'The last price above the chart, and its change since a price that you give.'),
-      guide('interval-menu', 'A list of all intervals of the symbol, favorites as buttons, and intervals that a customer does not have.'),
-      guide('chart-settings', 'A form for colors, grid, legend, time zone and the settings of the modules.', 'Chart settings'),
-      guide('navigation', 'A button that goes to a date, and one that goes back to the latest bar.'),
-      guide('picture', 'Copy or save a PNG of the chart, make one from your page, and put your logo on it.', 'Picture'),
-      guide('context-menu', 'What a right click, a long press or the menu key offers at each place of the chart, and items of your own.', 'Context menu'),
-      { ...guide('more', 'On a phone, a list for the buttons that do not fit into the row below the chart.'), title: 'Buttons on a phone' },
+      guide('symbol-search', 'Add a symbol search to a chart', 'Put a field above the chart that shows matches from your own search function and changes the symbol when a trader picks one.'),
+      guide('quote', 'Show the last price and its change', 'Show the last price above the chart, and its change since a price that you give, such as the close of the day before.'),
+      guide('interval-menu', 'Add an interval menu with favorites', 'Let traders choose the interval of the chart from a list, keep favorites as buttons, and see which intervals their account does not have.'),
+      guide('chart-settings', 'A settings form for colors, grid and time zone', 'Add a form in which traders set the colors, the grid, the legend and the time zone of the chart, and the settings of its modules.', 'Chart settings'),
+      guide('navigation', 'Go to a date and back to the latest bar', 'Add a button with a calendar that goes to a date, and one that goes back to the latest bar. Older bars are loaded on the way.'),
+      guide('picture', 'Save a candlestick chart as a PNG', 'Let traders copy or save a picture of the chart, make one from your page, and put your name and logo on it.', 'Picture'),
+      guide('context-menu', 'Right-click menu for a candlestick chart', 'What a right click, a long press or the menu key offers at each place of the chart, how to add items, and how to show a menu of your own.', 'Context menu'),
+      { ...guide('more', 'Fit the buttons of a chart on a phone', 'Put the buttons that do not fit into the row below the chart into a list, in an order that you choose.'), title: 'Buttons on a phone' },
     ],
   },
   {
     label: 'Keep a workspace',
     pages: [
-      guide('saving', 'The same indicators, symbol, interval and zoom after a reload, in the browser or in an account.', 'Saving'),
-      guide('layouts', 'Several setups of the charts of a page with names, stored in the browser or on your server.'),
-      guide('linked-charts', 'Several charts that share the symbol, the interval and the crosshair, with one row of buttons.'),
+      guide('saving', 'Save chart settings, indicators and zoom', 'Bring back the indicators, the symbol, the interval and the zoom of a trader after a reload, from the browser or from an account.', 'Saving'),
+      guide('layouts', 'Save and restore chart layouts', 'Let traders name and switch between chart layouts. Store their setups in the browser or on your own server.'),
+      guide('linked-charts', 'Synchronize multiple financial charts', 'Link symbols, intervals and crosshairs across candlestick charts and share one row of controls between them.'),
     ],
   },
   {
     label: 'Extend',
     pages: [
-      guide('custom-button', 'A button of your page in the row above the chart, in its look and its language.', 'Your button'),
-      guide('custom-panel-and-dialog', 'A panel beside the chart or a dialog over the page with content of yours, made with any framework or with none.', 'Your panel or dialog'),
-      guide('modules', 'Lines, panes, buttons and popups of your own, from an empty file to a package of its own.'),
+      guide('custom-button', 'Add your own button to a chart', 'Put a button of your page into the row above the chart, in its look and its language, and run your own code when it is pressed.', 'Your button'),
+      guide('custom-panel-and-dialog', 'Add your own panel or dialog to a chart', 'Show your own content in a panel beside the chart or in a dialog over the page, made with any framework or with none.', 'Your panel or dialog'),
+      guide('modules', 'Write a chart module in TypeScript', 'Add lines, panes, buttons and popups of your own to a chart, from an empty file to a package on npm. The module API is experimental.'),
     ],
   },
   {
     label: 'Check the fit',
     pages: [
-      readme('packages', 'Packages', 'What each package has, what a page imports from it, and how many kB that adds.'),
-      readme('browsers', 'Browsers', 'The oldest versions of Chrome, Edge, Firefox and Safari that have what the chart needs. WebGL2 is required.'),
-      guide('performance', 'Measured times with 100,000 bars and with several charts, on which machine, and where Firefox is slow.'),
-      { path: '/security/', from: 'SECURITY.md', title: 'Security', description: 'How to report a vulnerability in private.' },
-      { path: '/licence/', from: 'LICENSE', title: 'Licence', description: 'The whole text of the Apache License 2.0, under which Candlespan is.' },
-      { path: '/changelog/', from: 'CHANGELOG.md', description: 'What each version of Candlespan has, and what to write in place of a name that has changed.' },
+      readme('packages', 'Packages', 'Chart packages and their bundle sizes', 'What each package of Candlespan has, what a page imports from it, and how many kB that adds, minified and gzipped.'),
+      readme('browsers', 'Browsers', 'Browser support and WebGL2', 'The oldest versions of Chrome, Edge, Firefox and Safari that have what the chart needs. WebGL2 is required.'),
+      guide('performance', 'WebGL chart performance with 100,000 bars', 'See measured frame times for candlestick charts, indicators, live updates and multiple charts in Chromium and Firefox, including test conditions.'),
+      { path: '/security/', from: 'SECURITY.md', title: 'Security', heading: 'Report a security problem in private', description: 'How to report a vulnerability in the Candlespan chart library in private, what to say, and which versions get a fix.' },
+      { path: '/licence/', from: 'LICENSE', title: 'Licence', heading: 'Apache License 2.0', description: 'The whole text of the Apache License 2.0, under which the Candlespan chart library is.' },
+      { path: '/changelog/', from: 'CHANGELOG.md', heading: 'Changelog and migration notes', description: 'Follow releases across Candlespan packages, including API changes and what to use when a name or option changes.' },
     ],
   },
 ]

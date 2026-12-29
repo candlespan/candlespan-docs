@@ -7,6 +7,8 @@ import Shot from '../components/Shot.astro'
 import Status from '../components/Status.astro'
 import facts from '../facts.json'
 
+// The name of the site stands first here, and last on all other pages.
+const TITLE = 'Candlespan · Open-source WebGL candlestick chart library'
 const PARTS = [
   {
     ...{ example: 'indicators', title: 'Indicators', text: 'Put moving averages over the candles or an RSI below them.' },
@@ -30,16 +32,20 @@ const PARTS = [
 <StarlightPage
   frontmatter={{
     title: 'Candlespan',
-    description: 'Embed live WebGL2 candlestick charts in any web app, with or without a framework, with your own price feed. Open source under Apache-2.0.',
+    description: 'Embed live financial charts in your web app with TypeScript and WebGL2. Bring your own prices, add indicators and drawing tools. Apache-2.0.',
     template: 'splash',
-    head: [{ tag: 'title', content: 'Candlespan · TypeScript candlestick charts' }],
+    head: [
+      { tag: 'title', content: TITLE },
+      { tag: 'meta', attrs: { property: 'og:title', content: TITLE } },
+      { tag: 'meta', attrs: { property: 'og:type', content: 'website' } },
+    ],
   }}
 >
   <div class="not-content">
     <section class="intro">
       <div>
         <p class="flag"><Status isLong /></p>
-        <h1 id="_top">Candlestick charts<br /><em>for your data.</em></h1>
+        <h1 id="_top">Candlestick charts <br /><em>for your data.</em></h1>
       </div>
       <div class="pitch">
         <p>Candlespan is an open source TypeScript library for live financial charts. Bring your own prices and embed a WebGL2 chart in any web app, with or without a framework.</p>

@@ -4,6 +4,7 @@ import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writ
 import { dirname, join } from 'node:path'
 import { promisify } from 'node:util'
 import { isSingle } from './api.ts'
+import { withText } from './example-texts.ts'
 import { examplesOf } from './examples.ts'
 import { inOrder, withAnchors } from './api-text.ts'
 import { bodyOf, withAddresses, withBreaks, withNamedCode, withPinned, type Source } from './markdown.ts'
@@ -63,12 +64,16 @@ function writeMarkdown(path: string, title: string, text: string): void {
   if (!OLDER) write(`${PUBLIC}${path}index.md`, `# ${title}\n\nCandlespan ${version}\n\n${text}`)
 }
 
+/** A search shows about 160 characters, and the README says more of some entry points: only the sentences that fit. */
+const shortened = (text: string) => (text.length > 160 && text.slice(0, text.lastIndexOf('. ', 159) + 1)) || text
+
 function writePage(page: Page): void {
   const text = markdownOf(page)
   const shown = withBreaks(withNamedCode(isApi(page) ? withAnchors(text) : text))
-  const { title, description } = page
-  write(`${PAGES_FOLDER}${page.path.replace(/\/$/, '')}.md`, `---\n${JSON.stringify({ title, description })}\n---\n\n${shown}`)
-  writeMarkdown(page.path, title, `${page.sections ? `${description}\n\n` : ''}${text}`)
+  const { title, heading, description } = page
+  const frontmatter = { title: heading, description: isApi(page) ? shortened(`TypeScript API of ${title}: ${description}`) : description }
+  write(`${PAGES_FOLDER}${page.path.replace(/\/$/, '')}.md`, `---\n${JSON.stringify(frontmatter)}\n---\n\n${shown}`)
+  writeMarkdown(page.path, heading, `${page.sections ? `${description}\n\n` : ''}${text}`)
 }
 
 /** A page that leads to others: /docs/ and /api/. */
@@ -82,10 +87,10 @@ const sectionOf = ({ label, pages }: Group) => `## ${label}\n\n${pages.map(linkO
 function writeIndexes(): void {
   const examples = OLDER ? '' : ', and the [examples](/examples/) show each part of the library next to its code'
   const more = `## More\n\nThe [API](${BASE}/api/) has every name with its type${examples}.\n`
-  writeIndex('/docs/', 'Documentation', 'Guides for Candlespan by task: a first chart, your own prices, and all that a trader can do with them.', [...guides.map(sectionOf), more].join('\n'))
+  writeIndex('/docs/', 'Candlestick chart documentation', 'Build your first chart, connect live market data, add indicators and drawing tools, and save layouts with Candlespan.', [...guides.map(sectionOf), more].join('\n'))
   // As in the menu.
   const packages = [...api.filter((group) => !isSingle(group)).map((group) => ({ ...group, label: `@candlespan/${group.label}` })), { label: 'Packages with one entry point', pages: api.filter(isSingle).flatMap(({ pages }) => pages) }]
-  writeIndex('/api/', 'API reference', 'Every type and function of the packages of Candlespan, by what a page imports.', `Each page has all that one entry point exports, as TypeScript sees it.\n\n${packages.map(sectionOf).join('\n')}`)
+  writeIndex('/api/', 'TypeScript chart API reference', 'Browse the exported types and functions of the core of Candlespan, its framework integrations and its optional chart modules.', `Each page has all that one entry point exports, as TypeScript sees it.\n\n${packages.map(sectionOf).join('\n')}`)
 }
 
 /** Charts of the examples take the look of the site. The code of an example stays as it is, and one that has a look of its own keeps it. */
@@ -123,13 +128,15 @@ async function writeRest(): Promise<object> {
   copyFileSync(join(LIBRARY, 'LICENSE'), at(`${PUBLIC}/LICENSE.txt`))
   const main = read('examples/gallery/first-chart/main.ts')
   const own = (path: string) => ({ name: path.split('/').at(-1)!, code: readFileSync(at(path), 'utf8') })
-  const examples = examplesOf(LIBRARY, ORDER, read)
+  const examples = examplesOf(LIBRARY, ORDER, read).map(withText)
   const market = examples.flatMap(({ files }) => files).find(({ name }) => name === 'made-up-market.ts')!
+  const about = 'Search, intervals, indicators and drawing tools, each loaded in a file of its own after the first candles.'
+  const frontPage = withText({ name: 'front-page', title: 'The chart of the front page', about, files: [own('src/chart/landing.ts'), own('src/chart/frame.ts'), market] })
   return {
     ...{ coreSize, speed: speedOf(read('docs/performance.md')), examples },
     // Exactly what the file has, from the call on.
     excerpt: main.slice(main.indexOf('createChart(')).trimEnd(),
-    frontPage: [own('src/chart/landing.ts'), own('src/chart/frame.ts'), market],
+    frontPage,
   }
 }
 

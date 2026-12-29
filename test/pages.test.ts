@@ -8,6 +8,9 @@ import { apiOf } from '../api.ts'
 import { wrongLinks } from '../check.ts'
 import { inOrder, withAnchors } from '../api-text.ts'
 import { addressOf, bodyOf, withAddresses, withBreaks, withNamedCode, withPinned, type Source } from '../markdown.ts'
+import { withText } from '../example-texts.ts'
+import { examplesOf } from '../examples.ts'
+import { ORDER } from '../library/examples/gallery/order.ts'
 import { entryPointsOf, wrongSizes } from '../packages.ts'
 import { addressIn, guidesOf, type Page } from '../pages.ts'
 import { speedOf } from '../speed.ts'
@@ -21,7 +24,7 @@ const FILES: Record<string, string> = {
   'examples/gallery/first-chart/': '',
 }
 const source: Source = { read: (path) => FILES[path]!, isThere: (path) => path in FILES, anchorsOf, repository: 'https://host/us' }
-const page = (path: string, from: string, title: string, ...sections: string[]): Page => ({ path, from, title, description: '', ...(sections.length && { sections }) })
+const page = (path: string, from: string, title: string, ...sections: string[]): Page => ({ path, from, title, heading: title, description: '', ...(sections.length && { sections }) })
 const start = page('/docs/start/', 'README.md', 'Start', 'Start', 'Real prices')
 const browsers = page('/docs/browsers/', 'README.md', 'Browsers', 'Browsers')
 const feed = page('/docs/feed/', 'docs/feed.md', 'Feed')
@@ -39,6 +42,17 @@ test('every page can be made from the documents of today, and every link of them
   expect(api[0]!.label).toBe('core')
   expect(entries.filter(({ name }) => !all.some(({ title }) => title === name))).toEqual([])
   expect(speedOf(real.read('docs/performance.md')).chromium).toMatch(/^\d+/)
+})
+
+test('every guide and example has a heading and a description of its own that a search can show whole', () => {
+  const read = (path: string) => readFileSync(root + path, 'utf8')
+  const all = [...guidesOf(read).flatMap(({ pages }) => pages), ...examplesOf(root, ORDER, read).map(withText), withText({ name: 'front-page' })]
+  for (const { heading, description } of all) {
+    expect(`${heading} · Candlespan`.length, heading).toBeLessThanOrEqual(61)
+    expect(description.length, description).toBeLessThanOrEqual(160)
+  }
+  for (const key of ['heading', 'description'] as const) expect(new Set(all.map((each) => each[key])).size).toBe(all.length)
+  expect(() => withText({ name: 'new' })).toThrow('nothing about new')
 })
 
 test('a page has its sections only, and no title twice', () => {
