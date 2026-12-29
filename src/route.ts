@@ -32,6 +32,7 @@ export const onRequest = defineRouteMiddleware(({ locals, url }) => {
   // An older version has "noindex" on every page, and no Markdown.
   if (!facts.base) {
     if (ADDRESS && isLanguage(url.pathname)) route.head.push({ tag: 'meta', attrs: { name: 'robots', content: 'noindex' } })
+    if (facts.versions[0]!.paths.includes(url.pathname) || /^\/examples\/[^/]+\/$/.test(url.pathname)) route.head.push({ tag: 'link', attrs: { rel: 'alternate', type: 'text/markdown', href: `${url.pathname}index.md` } })
   }
   const data = ADDRESS && !facts.base && structuredData(url.pathname, route.entry.data.title, { ...facts, address: ADDRESS })
   // A "</script>" in a text would end it.

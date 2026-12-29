@@ -1,5 +1,5 @@
 // The files of dist/ as a crawler reads them, and what a phone shows first. The host itself is not here, so its headers are only compared with the files.
-import { globSync, readFileSync } from 'node:fs'
+import { existsSync, globSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
 import { ADDRESS, OLDER_VERSIONS } from '../release.ts'
@@ -15,6 +15,17 @@ test('the sitemap has each page that a search may show and no other one', () => 
   const open = pages.filter((path) => !/<meta name="robots" content="noindex"/.test(read(path))).map((path) => `/${path.replace('index.html', '')}`)
   expect(entries().map(([path]) => path).sort()).toEqual(open.sort())
   expect(open.filter((path) => /\/i18n\/.|^\/examples\/.*\/run\//.test(path))).toEqual([])
+})
+
+test('every page with a Markdown says where it is, and no page is longer than what Googlebot reads', () => {
+  test.skip(!ADDRESS, 'has no address')
+  for (const [path] of entries()) {
+    const file = `${path.slice(1)}index.html`
+    // It reads the first 2 MB: developers.google.com/search/docs/crawling-indexing/googlebot
+    expect(statSync(join(DIST, file)).size, path).toBeLessThan(1_900_000)
+    const isThere = existsSync(join(DIST, `${path.slice(1)}index.md`))
+    expect(read(file).includes(`<link rel="alternate" type="text/markdown" href="${path}index.md"`), path).toBe(isThere)
+  }
 })
 
 test('what the host keeps for a year has a hash in its name', () => {
