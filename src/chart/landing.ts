@@ -1,5 +1,5 @@
 // The chart of the front page. The market is made up in the browser, so it needs no server and no key.
-import { createChart, type Datafeed, type Interval, type ModuleEntry } from '@candlespan/core'
+import { createChart, type Datafeed, type Interval } from '@candlespan/core'
 import { builtIntervals } from '@candlespan/core/built-intervals'
 import { volume } from '@candlespan/indicators/volume'
 import { intervalMenu } from '@candlespan/toolbar/interval-menu'
@@ -35,7 +35,6 @@ const since = async (symbol: { id: string }, signal: AbortSignal) => {
 const FAVORITES: Interval[] = ['5s', '15s', '30s', '1m']
 
 // What comes in a file of its own, while the first candles are there already.
-const chartTypes = () => import('@candlespan/chart-types').then(({ area, bars, candles, chartType, line }) => chartType({ available: [candles, line, area, bars] }))
 const studies = () =>
   import('@candlespan/indicators').then(({ ema, indicators, macd, rsi, sma }) =>
     indicators({ available: [sma, ema, rsi, macd], initial: [{ id: 'ema', inputs: { length: 20 } }, { id: 'sma', inputs: { length: 50 } }] }),
@@ -48,13 +47,31 @@ const settings = () => import('@candlespan/toolbar/chart-settings').then(({ char
 const more = () => import('@candlespan/toolbar/more').then((module) => module.more())
 
 export const start: Start = (container, look, events) => {
+  // Give the four types a place of their own above the chart, including on a phone.
+  const figure = container.closest('figure')
+  const buttons = figure?.querySelectorAll<HTMLButtonElement>('[data-chart-type]') ?? []
+  const chartTypes = async () => {
+    const { area, bars, candles, chartType, line } = await import('@candlespan/chart-types')
+    const available = [candles, line, area, bars]
+    for (const button of buttons) {
+      const type = available.find(({ id }) => id === button.dataset.chartType)!
+      button.onclick = () => chart.modules.chartType?.use(type.id)
+    }
+    return chartType({
+      available,
+      controls: false,
+      onChange: ({ id }) => {
+        for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.chartType === id))
+      },
+    })
+  }
   const modules = [
     symbolSearch({
       search: async (text) => COMPANIES.filter(({ symbol, description }) => `${symbol} ${description}`.toUpperCase().includes(text.toUpperCase())),
     }),
     ...[quote({ since }), chartTypes, intervalMenu({ favorites: FAVORITES }), studies, tools, volume(), settings, more],
   ]
-  const chart = createChart<ModuleEntry>(container, {
+  const chart = createChart(container, {
     symbol: 'ACME',
     interval: '15s',
     datafeed: builtIntervals(datafeed, { '15s': '5s', '30s': '5s', '1m': '5s' }),
@@ -64,11 +81,44 @@ export const start: Start = (container, look, events) => {
     modules: [look, ...modules],
     ...events,
   })
+  // Pause is independent of the frame going out of sight and coming back.
+  const playback = figure?.querySelector<HTMLButtonElement>('.playback')
+  const motion = matchMedia('(prefers-reduced-motion: reduce)')
+  let paused = motion.matches
+  let visible = false
+  const sync = () => {
+    for (const { market } of COMPANIES) visible && !paused ? market.go() : market.stop()
+    if (playback) {
+      playback.toggleAttribute('data-paused', paused)
+      playback.ariaLabel = playback.title = paused ? 'Resume simulated prices' : 'Pause simulated prices'
+    }
+  }
+  const followMotion = () => {
+    paused = motion.matches
+    sync()
+  }
+  if (playback) {
+    playback.onclick = () => {
+      paused = !paused
+      sync()
+    }
+    motion.addEventListener('change', followMotion)
+    sync()
+  }
   return {
     ready: () => chart.ready(),
     setLook: (next) => chart.update({ modules: [next, ...modules] }),
-    go: () => COMPANIES.forEach(({ market }) => market.go()),
-    stop: () => COMPANIES.forEach(({ market }) => market.stop()),
-    end: () => chart.destroy(),
+    go: () => {
+      visible = true
+      sync()
+    },
+    stop: () => {
+      visible = false
+      sync()
+    },
+    end: () => {
+      motion.removeEventListener('change', followMotion)
+      chart.destroy()
+    },
   }
 }
