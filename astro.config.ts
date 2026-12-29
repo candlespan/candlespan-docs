@@ -6,6 +6,7 @@ import { analyticsHead } from './analytics.ts'
 import { isSingle } from './api.ts'
 import type { Group } from './pages.ts'
 import { ADDRESS } from './release.ts'
+import { pictureTags } from './structured-data.ts'
 import { BASE, LIBRARY, OLDER } from './tree.ts'
 
 const { aliases } = (await import(join(LIBRARY, 'build/packages.ts'))) as typeof import('./library/build/packages.ts')
@@ -46,7 +47,7 @@ export default defineConfig({
       titleDelimiter: '·',
       favicon: '/favicon.svg',
       disable404Route: true, // src/views/404.astro
-      head: [...analyticsHead(), ...(ADDRESS && !OLDER ? [] : [{ tag: 'meta' as const, attrs: { name: 'robots', content: 'noindex' } }])],
+      head: [...analyticsHead(), ...(ADDRESS && !OLDER ? pictureTags(ADDRESS) : [{ tag: 'meta' as const, attrs: { name: 'robots', content: 'noindex' } }])],
       customCss: ['./src/styles/site.css', './src/styles/docs.css', './src/styles/starlight.css'],
       components: ours(['Header', 'PageFrame', 'TwoColumnContent', 'PageTitle', 'PageSidebar', 'Footer']),
       routeMiddleware: './src/route.ts',

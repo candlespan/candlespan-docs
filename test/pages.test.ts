@@ -11,6 +11,7 @@ import { addressOf, bodyOf, withAddresses, withBreaks, withNamedCode, withPinned
 import { withText } from '../example-texts.ts'
 import { examplesOf } from '../examples.ts'
 import { exampleMarkdown, llmsText, packagesOf } from '../for-agents.ts'
+import { structuredData } from '../structured-data.ts'
 import { ORDER } from '../library/examples/gallery/order.ts'
 import { entryPointsOf, wrongSizes } from '../packages.ts'
 import { addressIn, guidesOf, type Page } from '../pages.ts'
@@ -88,6 +89,15 @@ test('llms.txt has the version, and whole addresses of the Markdown of every gui
   expect(text.slice(text.indexOf('## API'), text.indexOf('## Optional'))).toContain('/api/core/index.md')
   expect(text.slice(text.indexOf('## Optional'))).toContain('/api/core/i18n/de/index.md')
   expect(llmsText({ ...site, older: [] })).not.toContain('Older versions')
+})
+
+test('a page tells a search engine the way to it, by the short names of the menu', () => {
+  const stepsOf = (path: string) => (structuredData(path, 'The heading', site) as { itemListElement: { name: string; item: string }[] } | undefined)?.itemListElement.map(({ name, item }) => [name, item])
+  expect(stepsOf('/docs/feed/')).toEqual([['Docs', 'https://us.example/docs/'], ['Prices', 'https://us.example/docs/feed/']])
+  expect(stepsOf('/api/core/')).toEqual([['API reference', 'https://us.example/api/'], ['@candlespan/core', 'https://us.example/api/core/']])
+  expect(stepsOf('/examples/drawings/')).toEqual([['Examples', 'https://us.example/examples/'], ['The heading', 'https://us.example/examples/drawings/']])
+  for (const none of ['/docs/', '/examples/', '/404/']) expect(stepsOf(none)).toBeUndefined()
+  expect(structuredData('/', 'x', site)).toMatchObject({ '@graph': [{ '@type': 'WebSite' }, { '@type': 'SoftwareSourceCode', version: '0.1.1' }] })
 })
 
 test('a page has its sections only, and no title twice', () => {

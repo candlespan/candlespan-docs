@@ -139,6 +139,7 @@ async function writeRest(): Promise<object> {
   for (const example of [...examples, frontPage]) writeMarkdown(`/examples/${example.name}/`, example.heading, exampleMarkdown(example))
   // Its links need the address of the site.
   if (ADDRESS) write(`${PUBLIC}/llms.txt`, llmsText({ address: ADDRESS, version, repository, guides, api, examples, older: OLDER_VERSIONS }))
+  copyFileSync(at('src/pictures/social.png'), at(`${PUBLIC}/social.png`))
   return {
     ...{ coreSize, speed: speedOf(read('docs/performance.md')), examples },
     // Exactly what the file has, from the call on.

@@ -214,8 +214,48 @@ test('search engines find the site only at its own address', async ({ page, requ
   await expect(hidden).toHaveCount(1)
 })
 
+const DESCRIBED = [
+  ['/', 'Candlespan · Open-source WebGL candlestick chart library', 'Candlestick charts for your data.', undefined],
+  ['/docs/', 'Candlestick chart documentation · Candlespan', 'Candlestick chart documentation', undefined],
+  ['/docs/drawings/', 'Candlestick chart drawing tools · Candlespan', 'Candlestick chart drawing tools', ['Docs', 'Drawings']],
+  ['/docs/packages/', 'Chart packages and their bundle sizes · Candlespan', 'Chart packages and their bundle sizes', ['Docs', 'Packages']],
+  ['/api/core/', '@candlespan/core API reference · Candlespan', '@candlespan/core API reference', ['API reference', 'core']],
+  ['/examples/', 'Interactive candlestick chart examples · Candlespan', 'Interactive candlestick chart examples', undefined],
+  ['/examples/drawings/', 'Save trend lines and Fibonacci drawings · Candlespan', 'Save trend lines and Fibonacci drawings', ['Examples', 'Save trend lines and Fibonacci drawings']],
+] as const
 /** What the page has at an address of its own site. */
 const local = (address: string) => address.replace(ADDRESS, '')
+const jsonOf = (page: Page) => page.locator('script[type="application/ld+json"]').evaluateAll((all) => all.map((each) => JSON.parse(each.textContent!)))
+
+test('each kind of page says what it is to a search engine and to a site that links to it', async ({ page, request }) => {
+  test.skip(!ADDRESS, 'has no address')
+  for (const [path, title, heading, way] of DESCRIBED) {
+    await page.goto(path)
+    const tag = (name: string) => page.locator(`meta[property="${name}"], meta[name="${name}"]`).getAttribute('content')
+    await expect(page).toHaveTitle(title)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading)
+    const description = await tag('description')
+    expect(description!.length, path).toBeGreaterThan(50)
+    expect(description!.length, path).toBeLessThanOrEqual(160)
+    expect(await tag('og:description')).toBe(description)
+    expect(title).toContain(await tag('og:title'))
+    expect(await tag('og:url')).toBe(`${ADDRESS}${path}`)
+    expect(await tag('twitter:card')).toBe('summary_large_image')
+    expect((await tag('og:image:alt'))!.length).toBeGreaterThan(20)
+    const size = await page.evaluate(async (src) => {
+      const image = Object.assign(new Image(), { src })
+      await image.decode()
+      return [image.naturalWidth, image.naturalHeight]
+    }, local((await tag('og:image'))!))
+    expect(size).toEqual([1200, 630])
+    const [data, ...others] = await jsonOf(page)
+    expect(others).toEqual([])
+    expect(data?.itemListElement?.map(({ name }: { name: string }) => name)).toEqual(way)
+    if (path === '/') expect(data['@graph'].map((each: { '@type': string }) => each['@type'])).toEqual(['WebSite', 'SoftwareSourceCode'])
+    for (const [address] of JSON.stringify(data ?? '').matchAll(new RegExp(`${ADDRESS}[^"]*`, 'g'))) expect((await request.get(local(address))).status(), address).toBe(200)
+  }
+})
+
 test('every page has a title and a description of its own', () => {
   const folder = join(import.meta.dirname, '../dist')
   const files = globSync('**/index.html', { cwd: folder }).filter((file) => !/^v\d|\/run\/|candlespan-monaco/.test(file))
@@ -329,7 +369,7 @@ for (const tag of OLDER_VERSIONS) {
       const html = readFileSync(join(folder, file), 'utf8')
       expect(html, file).toMatch(/<meta name="robots" content="noindex"/)
       if (file === 'index.html') continue // only leads on to its guides
-      expect(html, file).not.toContain('rel="canonical"')
+      for (const none of ['rel="canonical"', 'application/ld+json', 'og:image']) expect(html, file).not.toContain(none)
       const own = html.replace(/<p class="older".*?<\/p>|<nav [^>]*id="versions".*?<\/nav>/gs, '')
       const others = [...own.matchAll(/\s(?:href|src|srcset)="(\/[^"]*)"/g)].map(([, to]) => to!).filter((to) => !to.startsWith(`/${tag}/`) && to !== '/privacy/') // about the whole site
       expect(others, file).toEqual([])
