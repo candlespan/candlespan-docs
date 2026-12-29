@@ -29,7 +29,7 @@ const menu = isApi(Astro.url.pathname) ? 'Packages' : 'Guides'
 <footer class="site-end">
   <div class:list={['foot', hasSidebar ? 'docwrap' : 'wrap']}>
     <Brand />
-    <a href={`${facts.base}/docs/`}>Docs</a><a href={`${facts.base}/changelog/`}>Changelog</a><a href={`${facts.base}/licence/`}>Apache-2.0</a><a href={`${facts.base}/security/`}>Security</a><a href={facts.repository}>GitHub</a><a href={NPM}>npm</a>{ANALYTICS && <button class="needs-js" type="button" id="cookies">Cookies</button>}
+    <a href={`${facts.base}/docs/`}>Docs</a><a href={`${facts.base}/changelog/`}>Changelog</a><a href={`${facts.base}/licence/`}>Apache-2.0</a><a href={`${facts.base}/security/`}>Security</a><a href="/privacy/">Privacy</a><a href={facts.repository}>GitHub</a><a href={NPM}>npm</a>{ANALYTICS && <button class="needs-js" type="button" id="cookies">Cookies</button>}
   </div>
 </footer>
 <Consent />

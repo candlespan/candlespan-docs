@@ -7,7 +7,7 @@ import type axe from 'axe-core'
 import { ADDRESS, ANALYTICS, OLDER_VERSIONS } from '../release.ts'
 
 const AXE = createRequire(import.meta.url).resolve('axe-core/axe.min.js')
-const PATHS = ['/', '/docs/', '/docs/first-chart/', '/docs/datafeed/', '/docs/packages/', '/docs/frameworks/', '/licence/', '/api/', '/api/core/', '/examples/', '/examples/indicators/', '/not/there/', ...OLDER_VERSIONS.flatMap((tag) => ['docs', 'docs/first-chart', 'api/core', 'changelog'].map((path) => `/${tag}/${path}/`))]
+const PATHS = ['/', '/docs/', '/docs/first-chart/', '/docs/datafeed/', '/docs/packages/', '/docs/frameworks/', '/licence/', '/privacy/', '/api/', '/api/core/', '/examples/', '/examples/indicators/', '/not/there/', ...OLDER_VERSIONS.flatMap((tag) => ['docs', 'docs/first-chart', 'api/core', 'changelog'].map((path) => `/${tag}/${path}/`))]
 const PHONE = { width: 390, height: 844 }
 
 const frame = (page: Page) => page.locator('[data-demo]')
@@ -215,7 +215,7 @@ test('Google Analytics loads only after a yes, and a no is kept', async ({ page,
   const asked: string[] = []
   await context.route(/google/, (route) => (asked.push(route.request().url()), route.fulfill({ contentType: 'text/javascript', body: '' })))
   await page.goto('/docs/')
-  const question = page.getByRole('region', { name: 'Cookies' })
+  const question = page.getByRole('region', { name: 'May we count your visit?' })
   await question.getByRole('button', { name: 'No' }).click()
   await page.reload()
   await expect(question).toBeHidden()
@@ -223,9 +223,24 @@ test('Google Analytics loads only after a yes, and a no is kept', async ({ page,
   await page.getByRole('button', { name: 'Cookies' }).click()
   await question.getByRole('button', { name: 'Yes' }).click()
   await expect.poll(() => asked).toEqual([`https://www.googletagmanager.com/gtm.js?id=${ANALYTICS}`])
+  // For counting only.
+  expect(await page.evaluate(() => Array.from((window as unknown as { dataLayer: IArguments[] }).dataLayer[0]!))).toEqual(['consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' }])
   await page.goto('/')
   await expect.poll(() => asked.length).toBe(2)
   await expect(question).toBeHidden()
+  // Taken back: its cookies go, and nothing loads any more.
+  await page.evaluate(() => void (document.cookie = `_ga_TEST=1; path=/; domain=${location.hostname}`))
+  await page.getByRole('button', { name: 'Cookies' }).click()
+  await expect(question.getByRole('button', { name: 'No' })).toBeFocused()
+  await Promise.all([page.waitForEvent('load'), question.getByRole('button', { name: 'No' }).click()])
+  await expect(question).toBeHidden()
+  expect(await page.evaluate(() => document.cookie)).not.toContain('_ga')
+  expect(asked).toHaveLength(2)
+  // An old answer does not count.
+  await page.evaluate(() => localStorage.setItem('candlespan-analytics', `yes ${Date.now() - 181 * 86_400_000}`))
+  await page.reload()
+  await expect(question).toBeVisible()
+  expect(asked).toHaveLength(2)
 })
 
 for (const tag of OLDER_VERSIONS) {
@@ -280,7 +295,7 @@ for (const tag of OLDER_VERSIONS) {
       if (file === 'index.html') continue // only leads on to its guides
       expect(html, file).not.toContain('rel="canonical"')
       const own = html.replace(/<p class="older".*?<\/p>|<nav [^>]*id="versions".*?<\/nav>/gs, '')
-      const others = [...own.matchAll(/\s(?:href|src|srcset)="(\/[^"]*)"/g)].map(([, to]) => to!).filter((to) => !to.startsWith(`/${tag}/`))
+      const others = [...own.matchAll(/\s(?:href|src|srcset)="(\/[^"]*)"/g)].map(([, to]) => to!).filter((to) => !to.startsWith(`/${tag}/`) && to !== '/privacy/') // about the whole site
       expect(others, file).toEqual([])
     }
   })

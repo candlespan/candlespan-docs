@@ -73,6 +73,10 @@ main figure[data-demo] { margin: 24px 0 34px; }
 .examples .crumb { margin-bottom: 14px; }
 .examples iframe { display: block; width: 100%; height: min(620px, 78vh); }
 .examples h2 { margin: 48px 0 18px; font-size: 32px; }
+.prose { max-width: 760px; padding-bottom: 64px; }
+.prose h2 { margin: 36px 0 10px; font-size: 24px; }
+.prose ul { display: grid; gap: 8px; margin-top: 10px; padding-left: 20px; }
+.prose a { color: var(--blue); text-decoration: underline; }
 
 @media (max-width: 1120px) {
   .docgrid { grid-template-columns: 206px minmax(0, 688px); justify-content: center; }

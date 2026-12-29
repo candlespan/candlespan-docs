@@ -1,0 +1,36 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro'
+import { ANALYTICS, CONTACT } from '../../release.ts'
+---
+
+<StarlightPage frontmatter={{ title: 'Privacy', description: 'What candlespan.com stores in your browser, what Google Analytics gets after a yes, and how to take that back.', template: 'splash' }}>
+  <div class="not-content examples prose">
+    <h1 id="_top">Privacy</h1>
+    <p class="lead">This page is about the website. The Candlespan library itself has no tracking.</p>
+    <h2>Who is responsible</h2>
+    <p>{CONTACT.name}, <a href={`mailto:${CONTACT.mail}`}>{CONTACT.mail}</a>. Write there about anything on this page.</p>
+    <h2>When you open a page</h2>
+    <p>The company that hosts the site gets your IP address, the address of the page and the name of your browser, because it cannot send a page without them. It uses them to deliver the site and to protect it from attacks. The legal basis is our legitimate interest in a site that works (Art. 6(1)(f) GDPR).</p>
+    <h2>In your browser</h2>
+    <p>The site keeps your answer about cookies, the look that you choose, and what you save in an example, such as a layout or a drawing. All of this stays in your browser. It goes away when you clear the data of the site.</p>
+    {
+      ANALYTICS && (
+        <>
+          <h2>Google Analytics, only after a yes</h2>
+          <p>With your consent (Art. 6(1)(a) GDPR) the site loads Google Tag Manager and Google Analytics. Before a yes, and after a no, nothing of them loads.</p>
+          <ul>
+            <li>Google gets the pages that you open, how far you scroll, the links and files that you press, the page that you came from, your browser, device and language, and a random number for your browser. From your IP address it works out roughly where you are.</li>
+            <li>We use it to see which pages people read and where they get stuck. Data for advertising is switched off.</li>
+            <li>The cookies are called <code>_ga</code> and <code>_ga_…</code> and stay for up to two years. Google deletes the data about single visitors after 14 months at the latest.</li>
+            <li>Google Ireland Limited works on this for us. Data can also go to Google LLC in the USA, which takes part in the EU-US Data Privacy Framework. <a href="https://policies.google.com/technologies/partner-sites">What Google does with the data</a></li>
+            <li>We ask again after half a year.</li>
+          </ul>
+          <h2>Take it back</h2>
+          <p>Press “Cookies” at the end of any page and choose “No”. The site then deletes the cookies and loads nothing from Google any more. This does not change what was counted before.</p>
+        </>
+      )
+    }
+    <h2>Your rights</h2>
+    <p>You can ask for a copy of your data, have it corrected or deleted, have its use limited, get it in a form that you can take elsewhere, and object to its use. You can also complain to the data protection authority of the country where you live.</p>
+  </div>
+</StarlightPage>

@@ -5,8 +5,9 @@ import { ANALYTICS } from '../../release.ts'
 
 {
   ANALYTICS && (
-    <section class="consent" id="consent" data-id={ANALYTICS} aria-label="Cookies" hidden>
-      <p>May we count visits with Google Analytics? It sets cookies. <a href="https://policies.google.com/technologies/partner-sites">What Google does with the data</a></p>
+    <section class="consent" id="consent" data-id={ANALYTICS} aria-labelledby="consent-title" hidden>
+      <h2 id="consent-title">May we count your visit?</h2>
+      <p>With a yes, Google Analytics sets cookies and tells us which pages people read, so that we know what to improve. The site works the same without it. You can change your mind at any time under “Cookies” at the end of each page. <a href="/privacy/">Privacy</a></p>
       <button class="pill" type="button" value="no">No</button>
       <button class="pill" type="button" value="yes">Yes</button>
     </section>
@@ -15,13 +16,16 @@ import { ANALYTICS } from '../../release.ts'
 
 <script>
   const KEY = 'candlespan-analytics'
+  /** An answer is asked for again after half a year. */
+  const VALID = 180 * 86_400_000
   const box = document.querySelector<HTMLElement>('#consent')
   // Storage can be forbidden. Then the question comes again on the next page.
   const kept = () => {
     try {
-      return localStorage.getItem(KEY)
+      const [answer, time] = localStorage.getItem(KEY)?.split(' ') ?? []
+      return Date.now() - Number(time) < VALID ? answer : undefined
     } catch {
-      return null
+      return undefined
     }
   }
   // The snippet that Google gives for the container.
@@ -32,19 +36,24 @@ import { ANALYTICS } from '../../release.ts'
     function gtag(..._: unknown[]): void {
       scope.dataLayer.push(arguments)
     }
+    // The question is about counting only, whatever somebody switches on in the container.
+    gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' })
     gtag('js', new Date())
     document.head.append(Object.assign(document.createElement('script'), { async: true, src: `https://www.googletagmanager.com/gtm.js?id=${id}` }))
   }
   if (box) {
     const id = box.dataset.id!
     if (kept() === 'yes') load(id)
-    box.hidden = kept() !== null
-    document.querySelector('#cookies')?.addEventListener('click', () => (box.hidden = false))
+    box.hidden = kept() !== undefined
+    document.querySelector('#cookies')?.addEventListener('click', () => {
+      box.hidden = false
+      box.querySelector('button')!.focus()
+    })
     for (const button of box.querySelectorAll('button')) {
       button.addEventListener('click', () => {
         const before = kept()
         try {
-          localStorage.setItem(KEY, button.value)
+          localStorage.setItem(KEY, `${button.value} ${Date.now()}`)
         } catch {}
         box.hidden = true
         if (button.value === 'yes' && before !== 'yes') load(id)

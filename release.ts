@@ -14,3 +14,6 @@ export const NPM = 'https://www.npmjs.com/org/candlespan'
 
 /** The container of Google Tag Manager, which holds the tag of Google Analytics. Empty: nothing is counted, and no visitor is asked. */
 export const ANALYTICS: string = 'GTM-PCD7FR2N'
+
+/** Who answers for the data of visitors, as the page about privacy has to say. */
+export const CONTACT = { name: 'The maintainer of Candlespan', mail: 'privacy@candlespan.com' }

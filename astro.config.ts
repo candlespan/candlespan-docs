@@ -15,7 +15,7 @@ const linksOf = ({ pages }: Group) => pages.map(({ label, title, path }) => ({ l
 const menuOf = (groups: readonly Group[]) => groups.map((group, i) => ({ label: group.label, items: linksOf(group), collapsed: i > 0 }))
 const ours = (names: readonly string[]) => Object.fromEntries(names.map((name) => [name, `./src/components/${name}.astro`]))
 
-const VIEWS = [['/', 'index'], ['/examples', 'examples/index'], ['/examples/[name]', 'examples/[name]'], ['/404', '404']] as const
+const VIEWS = [['/', 'index'], ['/examples', 'examples/index'], ['/examples/[name]', 'examples/[name]'], ['/privacy', 'privacy'], ['/404', '404']] as const
 
 export default defineConfig({
   // With it Starlight writes the canonical address of each page and the sitemap.
