@@ -30,3 +30,13 @@ export function apiOf(reports: readonly string[], rows: readonly EntryPoint[], r
     }))
     .sort((a, b) => placeOf(a) - placeOf(b))
 }
+
+/** English is built in. Check the translation entry points against the table in the guide. */
+export function languageCount(api: readonly Group[], guide: string): number {
+  const translations = api.flatMap(({ pages }) => pages).map(({ title }) => title).filter((name) => name.startsWith('@candlespan/core/i18n/'))
+  const documented = new Set(guide.match(/@candlespan\/core\/i18n\/[\w-]+/g))
+  if (!translations.length || translations.length !== documented.size || translations.some((name) => !documented.has(name))) {
+    throw new Error('The translation entry points and docs/theme-and-language.md disagree')
+  }
+  return 1 + translations.length
+}

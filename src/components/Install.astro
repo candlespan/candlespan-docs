@@ -1,0 +1,23 @@
+---
+import CodeBlock from './CodeBlock.astro'
+---
+
+<div class="install">
+  <CodeBlock code="npm install @candlespan/core" name="install.sh" title="Terminal" />
+  <noscript><style is:inline>.install .frame .copy { display: none; }</style></noscript>
+</div>
+
+<style is:global>
+  .install { max-width: 392px; }
+  .install .expressive-code { margin: 0; }
+  .install .expressive-code .frame { border-radius: 100px; }
+  .install .expressive-code .frame .header { display: none; }
+  .install .expressive-code .frame pre > code { padding: 12px 78px 12px 0; line-height: 22px; user-select: all; }
+  .install .expressive-code .frame .code { --ec-codePadInl: 16px; }
+  .install .expressive-code .frame .copy { inset: 1px 5px auto auto; }
+  .install .expressive-code .frame .copy button { height: 44px; border-radius: 100px; padding: 0 10px; }
+  @media (max-width: 380px) {
+    .install .expressive-code .frame .copy button::before { display: none; }
+    .install .expressive-code .frame pre > code { padding-right: 44px; }
+  }
+</style>

@@ -1,0 +1,107 @@
+---
+import { TabItem, Tabs } from '@astrojs/starlight/components'
+import CodeBlock from './CodeBlock.astro'
+import Icon from './Icon.astro'
+
+// The mounting code from each first guide, with the same DEMO feed left to the guide.
+const starters = [
+  {
+    label: 'TypeScript', file: 'main.ts', guide: 'first-chart',
+    code: `import { createChart } from '@candlespan/core'
+
+const box = document.getElementById('chart')!
+createChart(box, {
+  symbol: 'DEMO',
+  interval: '1m',
+  datafeed,
+})`,
+  },
+  {
+    label: 'React', file: 'App.tsx', guide: 'react',
+    code: `import { CandlespanChart } from '@candlespan/react'
+
+export default function App() {
+  return (
+    <CandlespanChart
+      symbol="DEMO" interval="1m"
+      datafeed={datafeed} style={{ height: 480 }}
+    />
+  )
+}`,
+  },
+  {
+    label: 'Vue', file: 'App.vue', guide: 'vue',
+    code: `<script setup lang="ts">
+import { useTemplateRef } from 'vue'
+import { useChart } from '@candlespan/vue'
+
+const box = useTemplateRef('box')
+useChart(box, () => ({
+  symbol: 'DEMO', interval: '1m', datafeed
+}))
+</script>
+
+<template>
+  <div ref="box" style="height: 480px"></div>
+</template>`,
+  },
+  {
+    label: 'Svelte', file: 'App.svelte', guide: 'svelte',
+    code: `<script lang="ts">
+  import { chartAttachment } from '@candlespan/svelte'
+
+  const { attach } = chartAttachment(() => ({
+    symbol: 'DEMO', interval: '1m', datafeed
+  }))
+</script>
+
+<div style="height: 480px" {@attach attach}></div>`,
+  },
+  {
+    label: 'Angular', file: 'app.ts', guide: 'angular',
+    code: `import { Component } from '@angular/core'
+import type { ChartOptions } from '@candlespan/core'
+import { CandlespanChart } from '@candlespan/angular'
+
+@Component({
+  selector: 'app-root',
+  imports: [CandlespanChart],
+  template: \`<candlespan-chart
+    [options]="options" style="height: 480px"
+  />\`,
+})
+export class App {
+  protected readonly options: ChartOptions = {
+    symbol: 'DEMO', interval: '1m', datafeed
+  }
+}`,
+  },
+]
+---
+
+<div class="files starters">
+  <Tabs>
+    {starters.map(({ label, file, guide, code }) => (
+      <TabItem label={label}>
+        <CodeBlock code={code} name={file} title={`${file} · excerpt`} />
+        <a class="forward" href={`/docs/${guide}/`}>Full {label} guide <Icon name="next" /></a>
+      </TabItem>
+    ))}
+  </Tabs>
+  <noscript><style is:inline>
+    .starters .tablist-wrapper, .starters .frame .copy { display: none; }
+    .starters [role='tabpanel'][hidden] { display: block !important; }
+  </style></noscript>
+</div>
+
+<style is:global>
+  .starters { min-width: 0; }
+  .starters .forward { min-height: 44px; margin-top: 6px; font-size: 15px; }
+  .starters.files [role='tablist'] { gap: clamp(10px, 2vw, 26px); flex-wrap: wrap; }
+  .starters.files [role='tab'] { font: 500 15px/22px var(--sans); outline-offset: -2px; box-shadow: none; }
+  .starters.files [role='tab'][aria-selected='true'] { color: var(--blue); font-weight: 560; }
+  @media (max-width: 620px) {
+    .starters.files [role='tablist'] { justify-content: space-between; gap: 0 7px; }
+    .starters.files [role='tab'] { font-size: 13px; }
+  }
+</style>

@@ -3,7 +3,7 @@ import { exec, execFile } from 'node:child_process'
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { promisify } from 'node:util'
-import { isSingle } from './api.ts'
+import { isSingle, languageCount } from './api.ts'
 import { withText } from './example-texts.ts'
 import { examplesOf, packagesOf, withExamples } from './examples.ts'
 import { exampleMarkdown, llmsText } from './for-agents.ts'
@@ -131,7 +131,6 @@ async function writeRest(): Promise<object> {
   // Without an address the pages say "noindex", and a search engine has to be able to read that.
   write(`${PUBLIC}/robots.txt`, `User-agent: *\nAllow: /\n${ADDRESS && `Sitemap: ${new URL('/sitemap-index.xml', ADDRESS)}\n`}`)
   copyFileSync(join(LIBRARY, 'LICENSE'), at(`${PUBLIC}/LICENSE.txt`))
-  const main = read('examples/gallery/first-chart/main.ts')
   const own = (path: string) => ({ name: path.split('/').at(-1)!, code: readFileSync(at(path), 'utf8') })
   const examples = examplesOf(LIBRARY, ORDER, read).map(withText)
   const market = examples.flatMap(({ files }) => files).find(({ name }) => name === 'made-up-market.ts')!
@@ -144,8 +143,7 @@ async function writeRest(): Promise<object> {
   copyFileSync(at('src/pictures/social.png'), at(`${PUBLIC}/social.png`))
   return {
     ...{ coreSize, speed: speedOf(read('docs/performance.md')), examples },
-    // Exactly what the file has, from the call on.
-    excerpt: main.slice(main.indexOf('createChart(')).trimEnd(),
+    languages: languageCount(api, read('docs/theme-and-language.md')),
     frontPage,
   }
 }

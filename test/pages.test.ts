@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { expect, test } from 'vitest'
-import { apiOf } from '../api.ts'
+import { apiOf, languageCount } from '../api.ts'
 import { lostAnchors, wrongLinks } from '../check.ts'
 import { inOrder, withAnchors } from '../api-text.ts'
 import { addressOf, bodyOf, withAddresses, withBreaks, withNamedCode, withPinned, type Source } from '../markdown.ts'
@@ -45,6 +45,15 @@ test('every page can be made from the documents of today, and every link of them
   expect(api[0]!.label).toBe('core')
   expect(entries.filter(({ name }) => !all.some(({ title }) => title === name))).toEqual([])
   expect(speedOf(real.read('docs/performance.md')).chromium).toMatch(/^\d+/)
+})
+
+test('the front page counts English and all documented translations', () => {
+  const read = (path: string) => readFileSync(root + path, 'utf8')
+  const api = apiOf(globSync('api/*.md', { cwd: root }), entryPointsOf(read('README.md')), read)
+  const guide = read('docs/theme-and-language.md')
+  expect(languageCount(api, guide)).toBe(12)
+  expect(() => languageCount([], guide)).toThrow('translation entry points')
+  expect(() => languageCount(api, guide.replaceAll('@candlespan/core/i18n/fr', ''))).toThrow('translation entry points')
 })
 
 test('every guide and example has a heading and a description of its own that a search can show whole', () => {
