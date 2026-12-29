@@ -1,5 +1,5 @@
 // Writes what Astro reads and git does not have: the pages from the documents, their Markdown, the running examples, and the facts.
-import { exec, execFile } from 'node:child_process'
+import { exec, execFile, spawnSync } from 'node:child_process'
 import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { promisify } from 'node:util'
@@ -9,7 +9,7 @@ import { withText } from './example-texts.ts'
 import { examplesOf, packagesOf, withExamples } from './examples.ts'
 import { exampleMarkdown, llmsText } from './for-agents.ts'
 import { inOrder, withAnchors } from './api-text.ts'
-import { addressOf, bodyOf, withAddresses, withBreaks, withNamedCode, withPinned, type Source } from './markdown.ts'
+import { addressOf, bodyOf, withAddresses, withBreaks, withMarkdownLinks, withNamedCode, withPinned, type Source } from './markdown.ts'
 import { wrongSizes } from './packages.ts'
 import { withOldAnchors } from './old-anchors.ts'
 import type { Group, Page } from './pages.ts'
@@ -37,11 +37,16 @@ const tree = treeOf(OLDER)
 const { read, isThere, listed } = tree
 const { version, repository: { url } } = JSON.parse(read('package.json')) as { version: string; repository: { url: string } }
 const repository = url.replace(/^git\+|\.git$/g, '')
-const source: Source = { read, isThere, anchorsOf, repository, ...(OLDER && { older: OLDER }) }
+/** What is not as the tag of this version has it: a link to such a file leads to the main branch. Without the tag that is each file. */
+const { status, stdout: changed } = spawnSync('git', ['-C', LIBRARY, 'diff', '--name-only', `v${version}`], { encoding: 'utf8' })
+const isReleased = (path: string) => status === 0 && !changed.split('\n').some((each) => each === path || each.startsWith(`${path.replace(/\/$/, '')}/`))
+const source: Source = { read, isThere, anchorsOf, repository, tagOf: (path) => (isReleased(path) ? `v${version}` : undefined), ...(OLDER && { older: OLDER }) }
 
 const { entryPoints, guides, api } = contentOf(tree, OLDER !== '')
 const pages = [...guides, ...api].flatMap((group) => group.pages)
 const versions = versionsOf(OLDER_VERSIONS)
+/** The documents that have their text as Markdown too. An example has its code there, so a link to one that runs stays. */
+const documents = new Set(['/docs/', '/api/', ...pages.map(({ path }) => path)])
 
 const NOT_YET = 'Version 0.1 is not on npm yet, so the install commands on this page work only after the release.'
 
@@ -67,7 +72,7 @@ function markdownOf(page: Page): string {
 function writeMarkdown(path: string, title: string, text: string): void {
   if (OLDER) return
   const older = versions.filter(({ base, paths }) => base && paths.includes(path)).map(({ version, base }) => `[${version}](${base}${path})`)
-  write(`${PUBLIC}${path}index.md`, `# ${title}\n\nCandlespan ${version}${older.length ? `. This page in an older version: ${older.join(', ')}` : ''}\n\n${text}`)
+  write(`${PUBLIC}${path}index.md`, `# ${title}\n\nCandlespan ${version}${older.length ? `. This page in an older version: ${older.join(', ')}` : ''}\n\n${withMarkdownLinks(text, documents, ADDRESS)}`)
 }
 
 /** A search shows about 160 characters, and the README says more of some entry points: only the sentences that fit. */

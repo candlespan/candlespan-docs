@@ -8,7 +8,7 @@ import { apiOf, languageCount } from '../api.ts'
 import { lostAnchors, wrongLinks } from '../check.ts'
 import { rowBelow, withApiLinks } from '../api-links.ts'
 import { inOrder, withAnchors } from '../api-text.ts'
-import { addressOf, bodyOf, withAddresses, withBreaks, withNamedCode, withPinned, type Source } from '../markdown.ts'
+import { addressOf, bodyOf, withAddresses, withBreaks, withMarkdownLinks, withNamedCode, withPinned, type Source } from '../markdown.ts'
 import { withText } from '../example-texts.ts'
 import { examplesOf, packagesOf } from '../examples.ts'
 import { exampleMarkdown, llmsText } from '../for-agents.ts'
@@ -95,6 +95,7 @@ test('llms.txt has the version, and whole addresses of the Markdown of every gui
   const text = llmsText(site)
   expect(text).toMatch(/^# Candlespan\n\n> /)
   expect(text).toContain('- Version: 0.1.1.')
+  expect(text).toContain('`export interface Datafeed`')
   expect(text).toContain('## Start\n\n- [Connect prices](https://us.example/docs/feed/index.md): Live.\n')
   expect(text).toContain('## Examples\n\n- [Draw](https://us.example/examples/drawings/index.md): Lines.\n')
   expect(text.slice(text.indexOf('## API'), text.indexOf('## Optional'))).toContain('/api/core/index.md')
@@ -136,6 +137,19 @@ test.each([
   ['../examples/gallery/first-chart/', 'https://host/us/blob/v0.1.0/examples/gallery/first-chart/'],
 ])('in an older version %s leads to %s, which is of that version', (target, address) => {
   expect(addressOf(target, feed, pages, { ...source, older: 'v0.1.0' })).toBe(address)
+})
+
+test('a link to a file leads to the tag of the version, if that has the same file', () => {
+  const tagOf = (path: string) => (path === 'docs/other.md' ? 'v0.1.1' : undefined)
+  expect(addressOf('other.md#here', feed, pages, { ...source, tagOf })).toBe('https://host/us/blob/v0.1.1/docs/other.md#here')
+  expect(addressOf('../README.md', feed, pages, { ...source, tagOf })).toBe('https://host/us/blob/main/README.md')
+})
+
+test('in Markdown a link to a document leads to its Markdown, and one to a running example or an older version stays', () => {
+  const made = (text: string) => withMarkdownLinks(text, new Set(['/docs/', '/docs/feed/']), 'https://us.example')
+  expect(made('[a](/docs/feed/#rules) [b](/docs/)')).toBe('[a](/docs/feed/index.md#rules) [b](/docs/index.md)')
+  expect(made('[a](https://us.example/docs/feed/)')).toBe('[a](https://us.example/docs/feed/index.md)')
+  for (const same of ['[a](/examples/drawings/)', '[a](/v0.1.0/docs/feed/)', '[a](#rules)', '[a](https://else.where/docs/feed/)', '`[a](/docs/feed/)`']) expect(made(same)).toBe(same)
 })
 
 test('an older version leaves out the guides that it does not have, and the newest one never', () => {

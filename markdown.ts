@@ -12,6 +12,8 @@ export interface Source {
   readonly repository: string
   /** The tag of an older version, whose pages are below '/v0.1.0/'. */
   readonly older?: string
+  /** The tag that has this file as it is here. Missing or undefined: only the main branch has it. */
+  tagOf?(path: string): string | undefined
 }
 
 const FENCE = /^```.*?^```$/gms
@@ -54,13 +56,23 @@ export function addressOf(target: string, from: Page, pages: readonly Page[], so
   const [, example] = /^examples\/gallery\/([\w-]+)\/?$/.exec(path) ?? []
   // Only the newest version has running examples.
   if (example && !source.older) return `/examples/${example}/`
-  return `${source.repository}/blob/${source.older ?? 'main'}/${path}${anchor ? `#${anchor}` : ''}`
+  return `${source.repository}/blob/${source.older ?? source.tagOf?.(path) ?? 'main'}/${path}${anchor ? `#${anchor}` : ''}`
 }
 
+/** With other targets of its links. What is code stays as it is. */
+const withTargets = (text: string, change: (target: string) => string) =>
+  text.replace(/^```.*?^```$|`[^`\n]+`|\]\(([^)]*)\)/gms, (all, target?: string) => (target === undefined ? all : `](${change(target)})`))
+
 /** With links that work on the site. */
-export function withAddresses(text: string, from: Page, pages: readonly Page[], source: Source): string {
-  // What is code stays as it is.
-  return text.replace(/^```.*?^```$|`[^`\n]+`|\]\(([^)]*)\)/gms, (all, target?: string) => (target === undefined ? all : `](${addressOf(target, from, pages, source)})`))
+export const withAddresses = (text: string, from: Page, pages: readonly Page[], source: Source) => withTargets(text, (target) => addressOf(target, from, pages, source))
+
+/** For whoever reads Markdown: a link to one of `paths` leads to its Markdown, also one with the whole address of the site. */
+export function withMarkdownLinks(text: string, paths: ReadonlySet<string>, site: string): string {
+  return withTargets(text, (target) => {
+    const start = site && target.startsWith(`${site}/`) ? site : ''
+    const [path, anchor] = target.slice(start.length).split('#') as [string, string?]
+    return paths.has(path) ? `${start}${path}index.md${anchor ? `#${anchor}` : ''}` : target
+  })
 }
 
 const LANGUAGES: Record<string, string> = { sh: 'Terminal', ts: 'TypeScript', tsx: 'TSX', html: 'HTML', css: 'CSS', json: 'JSON', vue: 'Vue', svelte: 'Svelte' }

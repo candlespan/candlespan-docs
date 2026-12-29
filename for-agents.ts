@@ -53,6 +53,7 @@ export function llmsText({ address, version, repository, guides, api, examples, 
 
 - Version: ${version}. All packages have the same version, so install and update them together.
 - Install: \`npm install @candlespan/core\`, and the packages of the modules that you use.
+- One export: search the API page of its package below for the declaration, such as \`export interface Datafeed\`.
 - Licence: Apache-2.0
 - Source: ${repository}
 ${older.length ? `- Older versions: ${older.map((tag) => `[${tag.slice(1)}](${address}/${tag}/docs/)`).join(', ')}\n` : ''}
