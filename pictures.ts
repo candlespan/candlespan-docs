@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { chromium } from '@playwright/test'
 import sharp from 'sharp'
 import { createServer } from 'vite'
-import { TREE } from './tree.ts'
+import { LIBRARY } from './tree.ts'
 
 /** The made-up prices end here, so another run has the same bars. */
 const NOW = new Date('2026-03-12T15:04:00Z')
@@ -62,7 +62,7 @@ for (const name of ['Volume', 'Swing', 'Morning']) store.create(name)`,
 let shown = PICTURES[0]!
 let look = 'dark'
 const server = await createServer({
-  root: TREE,
+  root: LIBRARY,
   server: { port: PORT, strictPort: true, hmr: false, fs: { allow: [import.meta.dirname] } },
   resolve: { alias: [{ find: /^#gallery\//, replacement: '/examples/gallery/' }] },
   plugins: [

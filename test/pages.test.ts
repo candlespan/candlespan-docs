@@ -9,7 +9,7 @@ import { wrongLinks } from '../check.ts'
 import { inOrder, withAnchors } from '../api-text.ts'
 import { addressOf, bodyOf, withAddresses, withBreaks, withNamedCode, type Source } from '../markdown.ts'
 import { entryPointsOf, wrongSizes } from '../packages.ts'
-import { guidesOf, type Page } from '../pages.ts'
+import { addressIn, guidesOf, type Page } from '../pages.ts'
 import { speedOf } from '../speed.ts'
 import { anchorsOf } from '../library/test/helpers/documents.ts'
 
@@ -57,6 +57,28 @@ test.each([
   ['https://else.where/', 'https://else.where/'],
 ])('%s leads to %s', (target, address) => {
   expect(addressOf(target, feed, pages, source)).toBe(address)
+})
+
+test.each([
+  ['other.md#here', 'https://host/us/blob/v0.1.0/docs/other.md#here'],
+  ['../README.md#real-prices', '/v0.1.0/docs/start/#real-prices'],
+  ['#rules', '#rules'],
+  ['../examples/gallery/first-chart/', 'https://host/us/blob/v0.1.0/examples/gallery/first-chart/'],
+])('in an older version %s leads to %s, which is of that version', (target, address) => {
+  expect(addressOf(target, feed, pages, { ...source, older: 'v0.1.0' })).toBe(address)
+})
+
+test('an older version leaves out the guides that it does not have, and the newest one never', () => {
+  const read = (path: string) => (path === 'docs/react.md' ? '# React\n' : (() => { throw new Error(`no ${path}`) })())
+  expect(guidesOf(read, (path) => path === 'docs/react.md').map(({ label, pages }) => [label, pages.map(({ title }) => title)])).toEqual([['Frameworks', ['React']]])
+  expect(() => guidesOf(read)).toThrow('no docs/')
+})
+
+test('a page leads to the same one of another version, or to all guides where it is gone', () => {
+  const older = { version: '0.1.0', base: '/v0.1.0', paths: ['/docs/', '/docs/feed/'] }
+  expect(addressIn(older, '/docs/feed/')).toBe('/v0.1.0/docs/feed/')
+  expect(addressIn(older, '/docs/later/')).toBe('/v0.1.0/docs/')
+  expect(addressIn({ ...older, base: '' }, '/docs/later/')).toBe('/docs/')
 })
 
 test('a link to nothing stops the build, and code stays as it is', () => {

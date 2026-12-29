@@ -1,17 +1,18 @@
 // Writes what Astro reads and git does not have: the pages from the documents, their Markdown, the running examples, and the facts.
 import { exec, execFile } from 'node:child_process'
-import { copyFileSync, cpSync, existsSync, globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { promisify } from 'node:util'
-import { apiOf, isSingle } from './api.ts'
+import { isSingle } from './api.ts'
 import { examplesOf } from './examples.ts'
 import { inOrder, withAnchors } from './api-text.ts'
 import { bodyOf, withAddresses, withBreaks, withNamedCode, type Source } from './markdown.ts'
-import { entryPointsOf, wrongSizes } from './packages.ts'
-import { guidesOf, type Group, type Page } from './pages.ts'
-import { ADDRESS, RELEASED } from './release.ts'
+import { wrongSizes } from './packages.ts'
+import type { Group, Page } from './pages.ts'
+import { ADDRESS, OLDER_VERSIONS, RELEASED } from './release.ts'
 import { speedOf } from './speed.ts'
-import { isThere, read, TREE } from './tree.ts'
+import { BASE, LIBRARY, OLDER, treeOf } from './tree.ts'
+import { contentOf, versionsOf } from './versions.ts'
 
 const at = (path: string) => join(import.meta.dirname, path)
 const write = (path: string, text: string) => {
@@ -24,18 +25,17 @@ const PUBLIC = '.public'
 /** Astro keeps drawn pages here and does not see a change of the colors of code. */
 const DRAWN = 'node_modules/.astro/data-store.json'
 
-const { anchorsOf } = (await import(join(TREE, 'test/helpers/documents.ts'))) as typeof import('./library/test/helpers/documents.ts')
-const { ORDER } = (await import(join(TREE, 'examples/gallery/order.ts'))) as typeof import('./library/examples/gallery/order.ts')
-const { buildGallery } = (await import(join(TREE, 'build/gallery.ts'))) as typeof import('./library/build/gallery.ts')
+const { anchorsOf } = (await import(join(LIBRARY, 'test/helpers/documents.ts'))) as typeof import('./library/test/helpers/documents.ts')
+const { ORDER } = (await import(join(LIBRARY, 'examples/gallery/order.ts'))) as typeof import('./library/examples/gallery/order.ts')
+const { buildGallery } = (await import(join(LIBRARY, 'build/gallery.ts'))) as typeof import('./library/build/gallery.ts')
 
+const tree = treeOf(OLDER)
+const { read, isThere, listed } = tree
 const { version, repository: { url } } = JSON.parse(read('package.json')) as { version: string; repository: { url: string } }
 const repository = url.replace(/^git\+|\.git$/g, '')
-const source: Source = { read, isThere, anchorsOf, repository }
+const source: Source = { read, isThere, anchorsOf, repository, ...(OLDER && { older: OLDER }) }
 
-const listed = (pattern: string) => globSync(pattern, { cwd: TREE }).map((path) => path.replaceAll('\\', '/')).sort()
-const entryPoints = entryPointsOf(read('README.md'))
-const guides = guidesOf(read)
-const api = apiOf(listed('api/*.md'), entryPoints, read)
+const { entryPoints, guides, api } = contentOf(tree, OLDER !== '')
 const pages = [...guides, ...api].flatMap((group) => group.pages)
 
 const NOT_YET = 'Version 0.1 is not on npm yet, so the install commands on this page work only after the release.'
@@ -47,7 +47,7 @@ const textOf = (page: Page) => (isApi(page) ? inOrder(readFileSync(at(`${REPORTS
 
 /** From the types that are built of the public tree, so nothing private can be in them. */
 async function writeReports(): Promise<void> {
-  await promisify(exec)(`npm run build && node test/package-api.ts --comments "${at(REPORTS)}"`, { cwd: TREE, maxBuffer: 2 ** 26 })
+  await promisify(exec)(`npm run build && node test/package-api.ts --comments "${at(REPORTS)}"`, { cwd: tree.root, maxBuffer: 2 ** 26 })
 }
 
 /** Below its title and its lead. */
@@ -57,24 +57,30 @@ function markdownOf(page: Page): string {
   return !RELEASED && /^npm install @candlespan/m.test(text) ? `${NOT_YET}\n\n${text}` : text
 }
 
+/** The same page as Markdown. An older version has none, because such a file cannot say "noindex". */
+function writeMarkdown(path: string, title: string, text: string): void {
+  if (!OLDER) write(`${PUBLIC}${path}index.md`, `# ${title}\n\nCandlespan ${version}\n\n${text}`)
+}
+
 function writePage(page: Page): void {
   const text = markdownOf(page)
   const shown = withBreaks(withNamedCode(isApi(page) ? withAnchors(text) : text))
   const { title, description } = page
   write(`${PAGES_FOLDER}${page.path.replace(/\/$/, '')}.md`, `---\n${JSON.stringify({ title, description })}\n---\n\n${shown}`)
-  write(`${PUBLIC}${page.path}index.md`, `# ${title}\n\nCandlespan ${version}\n\n${page.sections ? `${description}\n\n` : ''}${text}`)
+  writeMarkdown(page.path, title, `${page.sections ? `${description}\n\n` : ''}${text}`)
 }
 
 /** A page that leads to others: /docs/ and /api/. */
 function writeIndex(path: string, title: string, description: string, text: string): void {
   write(`${PAGES_FOLDER}${path}index.md`, `---\n${JSON.stringify({ title, description })}\n---\n\n${withBreaks(text)}`)
-  write(`${PUBLIC}${path}index.md`, `# ${title}\n\nCandlespan ${version}\n\n${text}`)
+  writeMarkdown(path, title, text)
 }
-const linkOf = ({ title, path, description }: Page) => `- [${title}](${path}): ${description}`
+const linkOf = ({ title, path, description }: Page) => `- [${title}](${BASE}${path}): ${description}`
 const sectionOf = ({ label, pages }: Group) => `## ${label}\n\n${pages.map(linkOf).join('\n')}\n`
 
 function writeIndexes(): void {
-  const more = '## More\n\nThe [API](/api/) has every name with its type, and the [examples](/examples/) show each part of the library next to its code.\n'
+  const examples = OLDER ? '' : ', and the [examples](/examples/) show each part of the library next to its code'
+  const more = `## More\n\nThe [API](${BASE}/api/) has every name with its type${examples}.\n`
   writeIndex('/docs/', 'Documentation', 'Guides for Candlespan by task: a first chart, your own prices, and all that a trader can do with them.', [...guides.map(sectionOf), more].join('\n'))
   // As in the menu.
   const packages = [...api.filter((group) => !isSingle(group)).map((group) => ({ ...group, label: `@candlespan/${group.label}` })), { label: 'Packages with one entry point', pages: api.filter(isSingle).flatMap(({ pages }) => pages) }]
@@ -102,35 +108,37 @@ async function writeExamples(): Promise<void> {
 
 /** As test/size.ts measures it. It stops when the core is too large, and when the README says something else. */
 async function sizeOfCore(): Promise<number> {
-  const { stdout } = await promisify(execFile)(process.execPath, ['test/size.ts'], { cwd: TREE })
+  const { stdout } = await promisify(execFile)(process.execPath, ['test/size.ts'], { cwd: LIBRARY })
   const wrong = wrongSizes(entryPoints, stdout)
   if (wrong.length) throw new Error(wrong.join('\n'))
   return entryPoints[0]!.kilobytes
 }
 
+/** The rest of what the newest version has: the front page, the examples, and what lies at the root of the site. */
+async function writeRest(): Promise<object> {
+  const [coreSize] = await Promise.all([sizeOfCore(), writeExamples()])
+  // Without an address the pages say "noindex", and a search engine has to be able to read that.
+  write(`${PUBLIC}/robots.txt`, `User-agent: *\nAllow: /\n${ADDRESS && `Sitemap: ${new URL('/sitemap-index.xml', ADDRESS)}\n`}`)
+  copyFileSync(join(LIBRARY, 'LICENSE'), at(`${PUBLIC}/LICENSE.txt`))
+  const main = read('examples/gallery/first-chart/main.ts')
+  const own = (path: string) => ({ name: path.split('/').at(-1)!, code: readFileSync(at(path), 'utf8') })
+  const examples = examplesOf(LIBRARY, ORDER, read)
+  const market = examples.flatMap(({ files }) => files).find(({ name }) => name === 'made-up-market.ts')!
+  return {
+    ...{ coreSize, speed: speedOf(read('docs/performance.md')), examples },
+    // Exactly what the file has, from the call on.
+    excerpt: main.slice(main.indexOf('createChart(')).trimEnd(),
+    frontPage: [own('src/chart/landing.ts'), own('src/chart/frame.ts'), market],
+  }
+}
+
 export async function prepare(): Promise<void> {
   for (const path of [PAGES_FOLDER, PUBLIC, DRAWN, REPORTS]) if (existsSync(at(path))) rmSync(at(path), { recursive: true })
   const without = listed('docs/*.md').filter((path) => !pages.some(({ from }) => from === path))
-  if (without.length) throw new Error(`pages.ts has no page for ${without.join(', ')}`)
-  const [coreSize] = await Promise.all([sizeOfCore(), writeExamples(), writeReports()])
+  if (without.length) throw new Error(`pages.ts has no page for ${without.join(', ')}${OLDER && ` of ${OLDER}`}`)
+  const [rest] = await Promise.all([OLDER ? {} : writeRest(), writeReports()])
   for (const page of pages) writePage(page)
   writeIndexes()
-  // Without an address the pages say "noindex", and a search engine has to be able to read that.
-  write(`${PUBLIC}/robots.txt`, `User-agent: *\nAllow: /\n${ADDRESS && `Sitemap: ${new URL('/sitemap-index.xml', ADDRESS)}\n`}`)
-  copyFileSync(at('favicon.svg'), at(`${PUBLIC}/favicon.svg`))
-  copyFileSync(join(TREE, 'LICENSE'), at(`${PUBLIC}/LICENSE.txt`))
-
-  const main = read('examples/gallery/first-chart/main.ts')
-  const own = (path: string) => ({ name: path.split('/').at(-1)!, code: readFileSync(at(path), 'utf8') })
-  const examples = examplesOf(TREE, ORDER, read)
-  const market = examples.flatMap(({ files }) => files).find(({ name }) => name === 'made-up-market.ts')!
-  write(
-    'src/facts.json',
-    JSON.stringify({
-      ...{ version, repository, coreSize, address: ADDRESS, released: RELEASED, speed: speedOf(read('docs/performance.md')), guides, api, examples },
-      // Exactly what the file has, from the call on.
-      excerpt: main.slice(main.indexOf('createChart(')).trimEnd(),
-      frontPage: [own('src/chart/landing.ts'), own('src/chart/frame.ts'), market],
-    }),
-  )
+  write(`${PUBLIC}/favicon.svg`, readFileSync(at('favicon.svg'), 'utf8'))
+  write('src/facts.json', JSON.stringify({ version, base: BASE, versions: versionsOf(OLDER_VERSIONS), repository, released: RELEASED, guides, api, ...rest }))
 }

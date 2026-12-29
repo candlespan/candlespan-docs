@@ -1,7 +1,8 @@
 // What Starlight gets to know of a page before it draws it.
 import { defineRouteMiddleware } from '@astrojs/starlight/route-data'
+import facts from './facts.json'
 
-export const isApi = (path: string) => path.startsWith('/api/')
+export const isApi = (path: string) => path.startsWith(`${facts.base}/api/`)
 
 export const onRequest = defineRouteMiddleware(({ locals, url }) => {
   const route = locals.starlightRoute

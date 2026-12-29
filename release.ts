@@ -6,6 +6,9 @@ export const ADDRESS: string = 'https://candlespan.com'
 /** False until the packages are on npm. The pages say so, also next to each install command. */
 export const RELEASED: boolean = true
 
+/** The tags of older versions that keep their pages, the latest first. Each is built anew from its tag, and stands at '/v0.1.0/'. */
+export const OLDER_VERSIONS: readonly string[] = ['v0.1.0']
+
 /** All packages of the library. */
 export const NPM = 'https://www.npmjs.com/org/candlespan'
 

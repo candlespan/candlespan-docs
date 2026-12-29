@@ -5,33 +5,47 @@ import { defineConfig } from 'astro/config'
 import { isSingle } from './api.ts'
 import type { Group } from './pages.ts'
 import { ADDRESS } from './release.ts'
-import { TREE } from './tree.ts'
+import { BASE, LIBRARY, OLDER } from './tree.ts'
 
-const { aliases } = (await import(join(TREE, 'build/packages.ts'))) as typeof import('./library/build/packages.ts')
+const { aliases } = (await import(join(LIBRARY, 'build/packages.ts'))) as typeof import('./library/build/packages.ts')
 // prepare.ts has written it.
-const { guides, api } = JSON.parse(readFileSync(join(import.meta.dirname, 'src/facts.json'), 'utf8')) as { guides: Group[]; api: Group[] }
+const { version, guides, api } = JSON.parse(readFileSync(join(import.meta.dirname, 'src/facts.json'), 'utf8')) as { version: string; guides: Group[]; api: Group[] }
 const linksOf = ({ pages }: Group) => pages.map(({ label, title, path }) => ({ label: label ?? title, link: path }))
 // The first group is open, and later that of the page.
 const menuOf = (groups: readonly Group[]) => groups.map((group, i) => ({ label: group.label, items: linksOf(group), collapsed: i > 0 }))
 const ours = (names: readonly string[]) => Object.fromEntries(names.map((name) => [name, `./src/components/${name}.astro`]))
 
+const VIEWS = [['/', 'index'], ['/examples', 'examples/index'], ['/examples/[name]', 'examples/[name]'], ['/404', '404']] as const
+
 export default defineConfig({
   // With it Starlight writes the canonical address of each page and the sitemap.
-  site: ADDRESS || undefined,
+  site: (!OLDER && ADDRESS) || undefined,
+  base: BASE || '/',
+  outDir: `./dist${BASE}`,
+  // An older version begins with its guides. The other pages of the site are only there once.
+  redirects: OLDER ? { '/': `${BASE}/docs/` } : {},
   publicDir: '.public',
   trailingSlash: 'always',
   devToolbar: { enabled: false },
   vite: {
-    resolve: { alias: [...aliases(`${TREE}/`), { find: /^#gallery\//, replacement: `${TREE}/examples/gallery/` }] },
+    resolve: { alias: [...aliases(`${LIBRARY}/`), { find: /^#gallery\//, replacement: `${LIBRARY}/examples/gallery/` }] },
     build: { target: 'es2022' },
   },
   integrations: [
+    {
+      name: 'views',
+      hooks: {
+        'astro:config:setup': ({ injectRoute }) => {
+          if (!OLDER) for (const [pattern, file] of VIEWS) injectRoute({ pattern, entrypoint: `./src/views/${file}.astro` })
+        },
+      },
+    },
     starlight({
-      title: 'Candlespan',
+      title: OLDER ? `Candlespan ${version}` : 'Candlespan',
       titleDelimiter: '·',
       favicon: '/favicon.svg',
-      disable404Route: true, // src/pages/404.astro
-      head: ADDRESS ? [] : [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex' } }],
+      disable404Route: true, // src/views/404.astro
+      head: ADDRESS && !OLDER ? [] : [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex' } }],
       customCss: ['./src/styles/site.css', './src/styles/docs.css', './src/styles/starlight.css'],
       components: ours(['Header', 'PageFrame', 'TwoColumnContent', 'PageTitle', 'PageSidebar', 'Footer']),
       routeMiddleware: './src/route.ts',

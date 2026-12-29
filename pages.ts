@@ -23,6 +23,18 @@ export interface Group {
   readonly pages: readonly Page[]
 }
 
+/** A version of the library whose pages the site has. */
+export interface Version {
+  readonly version: string
+  /** What its addresses begin with: '/v0.1.0'. Empty for the newest one. */
+  readonly base: string
+  /** Of its pages, without the base. */
+  readonly paths: readonly string[]
+}
+
+/** The same page in another version, or the list of its guides when it has no such page. */
+export const addressIn = ({ base, paths }: Version, path: string) => `${base}${paths.includes(path) ? path : '/docs/'}`
+
 /** Without a title the page has that of its document. */
 type Entry = Omit<Page, 'title' | 'guide'> & { readonly title?: string }
 
@@ -132,12 +144,12 @@ const GROUPS: readonly { readonly label: string; readonly pages: readonly Entry[
   },
 ]
 
-/** `read` gives the text of a file, from the root of the repository. */
-export function guidesOf(read: (path: string) => string): Group[] {
+/** `read` gives the text of a file, from the root of the repository. With `isThere`, documents that are not there are left out. */
+export function guidesOf(read: (path: string) => string, isThere: (path: string) => boolean = () => true): Group[] {
   const titleOf = ({ from }: Entry) => {
     const [, title] = /^# (.+)$/m.exec(read(from)) ?? []
     if (!title) throw new Error(`${from} has no title`)
     return title
   }
-  return GROUPS.map(({ label, pages }) => ({ label, pages: pages.map((each) => ({ ...each, title: each.title ?? titleOf(each) })) }))
+  return GROUPS.map(({ label, pages }) => ({ label, pages: pages.filter(({ from }) => isThere(from)).map((each) => ({ ...each, title: each.title ?? titleOf(each) })) })).filter(({ pages }) => pages.length)
 }

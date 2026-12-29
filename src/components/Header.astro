@@ -6,13 +6,14 @@ import facts from '../facts.json'
 import { NPM } from '../../release.ts'
 
 const LINKS = [
-  ['/docs/', 'Docs'],
-  ['/examples/', 'Examples'],
-  ['/api/', 'API'],
-  ['/changelog/', 'Changelog'],
+  [`${facts.base}/docs/`, 'Docs'],
+  // Only the newest version has them.
+  ...(facts.base ? [] : [['/examples/', 'Examples']]),
+  [`${facts.base}/api/`, 'API'],
+  [`${facts.base}/changelog/`, 'Changelog'],
   [facts.repository, 'GitHub'],
   [NPM, 'npm'],
-] as const
+]
 const path = Astro.url.pathname
 const isHere = (href: string) => path.startsWith(href)
 ---

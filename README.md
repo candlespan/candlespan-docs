@@ -22,14 +22,22 @@ npm run pictures  # after a change of the look: new pictures of the charts
 
 ```sh
 git -C library fetch --tags && git -C library checkout v0.1.1
+# In release.ts: put the version before it, 'v0.1.0', at the beginning of OLDER_VERSIONS
 npm run library && npm run build && npm test && npm run test:site
-git add library && git commit -m "Candlespan 0.1.1"
+git add library release.ts && git commit -m "Candlespan 0.1.1"
 ```
+
+The newest version is at the root. The guides, the API and the changelog of each one in
+`OLDER_VERSIONS` stay at `/v0.1.0/`. Every build makes them anew from the tag, with the code of
+this site, so no HTML is kept here. To drop a version, take it out of the list.
 
 `release.ts` has the address of the site. Without one there is no sitemap, and every page asks
 search engines to leave it out.
 
-The site shows the newest version only. `dist/` works at the root of any static host.
+The front page and the examples are there for the newest version only. An older guide leads to
+the code of its examples at the tag. `npm run dev` has no older versions.
+
+`dist/` works at the root of any static host.
 
 ## Something is wrong or missing
 

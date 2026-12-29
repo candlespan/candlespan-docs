@@ -10,6 +10,8 @@ export interface Source {
   anchorsOf(text: string): ReadonlySet<string>
   /** 'https://github.com/…', for a file that is no page. */
   readonly repository: string
+  /** The tag of an older version, whose pages are below '/v0.1.0/'. */
+  readonly older?: string
 }
 
 const FENCE = /^```.*?^```$/gms
@@ -46,11 +48,13 @@ export function addressOf(target: string, from: Page, pages: readonly Page[], so
   const has = (page: Page) => !anchor || source.anchorsOf(bodyOf(page, source.read(path))).has(anchor)
   const isTitle = (page: Page) => page.sections?.some((name) => name === page.title && source.anchorsOf(`## ${name}`).has(anchor ?? '')) ?? false
   // A page with some sections of a document is no answer to a link to the whole of it.
+  const base = source.older ? `/${source.older}` : ''
   const page = pages.find((each) => each.from === path && (has(each) || isTitle(each)) && (anchor || !each.sections))
-  if (page) return `${page === from && anchor ? '' : page.path}${anchor && has(page) ? `#${anchor}` : ''}`
+  if (page) return `${page === from && anchor ? '' : base + page.path}${anchor && has(page) ? `#${anchor}` : ''}`
   const [, example] = /^examples\/gallery\/([\w-]+)\/?$/.exec(path) ?? []
-  if (example) return `/examples/${example}/`
-  return `${source.repository}/blob/main/${path}${anchor ? `#${anchor}` : ''}`
+  // Only the newest version has running examples.
+  if (example && !source.older) return `/examples/${example}/`
+  return `${source.repository}/blob/${source.older ?? 'main'}/${path}${anchor ? `#${anchor}` : ''}`
 }
 
 /** With links that work on the site. */

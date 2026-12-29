@@ -1,5 +1,7 @@
 ---
 import Icon from './Icon.astro'
+import facts from '../facts.json'
 ---
 
-<a class="markdown" href={`${Astro.url.pathname}index.md`}><Icon name="file" /> Markdown of this page</a>
+{/* An older version has none: a file of Markdown cannot say "noindex". */}
+{!facts.base && <a class="markdown" href={`${Astro.url.pathname}index.md`}><Icon name="file" /> Markdown of this page</a>}
