@@ -37,7 +37,7 @@ const withCode = (text: string) => text.replace(/`([^`]+)`/g, '<code>$1</code>')
       ) : (
         <figure>
           <iframe class="frame" src={`/examples/${name}/run/`} title={`Example: ${title}`} loading="lazy" />
-          <figcaption><span><span class="dot" />Simulated prices</span><a class="forward" href={`/examples/${name}/run/`}>Open alone <Icon name="open" /></a></figcaption>
+          <figcaption><span><span class="dot" />Simulated prices</span><span class="ways"><a class="forward" href="#code">Full source</a><a class="forward" href="#run">Run it locally</a><a class="forward" href={`/examples/${name}/run/`}>Open alone <Icon name="open" /></a></span></figcaption>
         </figure>
       )
     }
@@ -48,7 +48,7 @@ const withCode = (text: string) => text.replace(/`([^`]+)`/g, '<code>$1</code>')
           <p>{story.try}</p>
           <h2 id="how">How it works</h2>
           <p set:html={withCode(story.how)} />
-          <CodeBlock code={story.code} name="main.ts" title={`From ${name}/main.ts`} />
+          <CodeBlock code={story.code} name="main.ts" title={`Excerpt from ${name}/main.ts`} />
         </>
       )
     }

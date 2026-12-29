@@ -39,6 +39,11 @@ export const STORIES: Readonly<Record<string, Story>> = {
     how: '`layoutStore` has the layouts of one trader, and `localLayouts` keeps them in this browser. The `layouts` module adds the button and stores each change, so nobody has to press “Save”.',
     lines: ['import { layouts, layoutStore }', 'import { localLayouts }', 'const store = layoutStore(', '...(store.last(', 'layouts({ store'],
   },
+  'layouts-on-a-server': {
+    try: 'Each chart is a device of the same trader. Put the SMA on the first chart: that makes “My layout”, and the second chart gets it. Untick “Connected to the server”. On the first chart press “Layouts”, then “Rename”, call the layout “Morning”, and add the RSI. The second chart stays as it is. Tick the box again: after some seconds it has the new name and the RSI.',
+    how: '`layoutStore` keeps the layouts in the browser with `localLayouts` and sends each change to `storage`. Without a connection it keeps the changes and tries again. The server answers with one call, `applyLayouts`. Below, the tab `layouts-on-a-server/main.ts` has the two devices, and `layouts-on-a-server/made-up-server.ts` has what your own server does.',
+    lines: ['import { layouts, layoutStore }', 'import { localLayouts }', 'const storage = createServer(', ['const store = layoutStore({', '})'], 'await store.ready()', '...(store.last(', 'modules: [indicators('],
+  },
 }
 
 /** What an example needs from the packages besides its imports, as a command. */

@@ -1,5 +1,5 @@
 // The running charts of the framework guides, and what the pages of the examples tell somebody to try.
-import { expect, test, type FrameLocator, type Page } from '@playwright/test'
+import { expect, test, type FrameLocator, type Locator, type Page } from '@playwright/test'
 
 /** The files of a chart, of a framework and of its compiler. */
 const CHART = /\/_astro\/(core|demo|react|vue|svelte|angular)\.[^/]+\.js$/
@@ -118,6 +118,34 @@ test('try: a layout keeps its type of chart beside another one, also after a rel
   await expect(type('Line')).toBeVisible()
 })
 
+test('try: what one device changes without a connection arrives on the other one afterwards', async ({ page }) => {
+  const example = await open(page, 'layouts-on-a-server')
+  await expect(chartIn(example)).toHaveCount(2)
+  const [first, second] = [0, 1].map((i) => example.locator('#devices > div').nth(i)) as [Locator, Locator]
+  const add = async (name: string) => {
+    await first.getByRole('button', { name: 'Indicators', exact: true }).click()
+    await example.getByRole('menuitem', { name: new RegExp(`^${name}`) }).click()
+    await page.keyboard.press('Escape')
+  }
+  const has = (device: Locator, name: string) => device.getByRole('button', { name: new RegExp(`^Remove ${name}`) })
+  await add('SMA')
+  await expect(second.getByRole('button', { name: 'Layouts: My layout' })).toBeVisible()
+  await expect(has(second, 'SMA')).toBeVisible()
+  await example.getByLabel('Connected to the server').uncheck()
+  await first.getByRole('button', { name: /^Layouts/ }).click()
+  await example.getByRole('menuitem', { name: 'Rename' }).click()
+  await page.keyboard.press('ControlOrMeta+a')
+  await page.keyboard.type('Morning')
+  await page.keyboard.press('Enter')
+  await add('RSI')
+  await expect(first.getByRole('button', { name: /^Layouts: Morning. Not saved/ })).toBeVisible()
+  await expect(second.getByRole('button', { name: 'Layouts: My layout' })).toBeVisible()
+  await expect(has(second, 'RSI')).toHaveCount(0)
+  await example.getByLabel('Connected to the server').check()
+  await expect(second.getByRole('button', { name: 'Layouts: Morning' })).toBeVisible()
+  await expect(has(second, 'RSI')).toBeVisible()
+})
+
 for (const [path, anchor] of [['/docs/first-chart/', '#quick-start'], ['/docs/react/', '#run-the-complete-example']] as const) {
   test(`above the chart of ${path} stands what it shows, and a link to the code that is pasted first`, async ({ page }) => {
     await page.goto(path)
@@ -128,6 +156,17 @@ for (const [path, anchor] of [['/docs/first-chart/', '#quick-start'], ['/docs/re
     await expect(page.locator(anchor)).toBeInViewport()
   })
 }
+
+test('beside an example stand the ways to its code and to its commands', async ({ page }) => {
+  await page.goto('/examples/drawings/')
+  const ways = page.locator('figcaption')
+  for (const [name, heading] of [['Full source', 'The code'], ['Run it locally', 'Run it locally']] as const) {
+    await ways.getByRole('link', { name }).click()
+    await expect(page.getByRole('heading', { level: 2, name: heading })).toBeInViewport()
+  }
+  await expect(ways.getByRole('link', { name: 'Open alone' })).toHaveAttribute('href', '/examples/drawings/run/')
+  await expect(page.getByText('Excerpt from drawings/main.ts')).toBeVisible()
+})
 
 test('an example, its guide and its page of the API lead to each other', async ({ page }) => {
   await page.goto('/examples/drawings/')

@@ -13,7 +13,7 @@ export interface Example {
   readonly name: string
   readonly title: string
   readonly about: string
-  /** The code first, then the page that it needs, then what several examples share. */
+  /** main.ts first, then its other code, then the page that it needs, then what several examples share. */
   readonly files: readonly ExampleFile[]
   /** The packages that a reader installs. */
   readonly packages: readonly string[]
@@ -71,10 +71,11 @@ export const packagesOf = (files: readonly ExampleFile[]) => [...new Set(['@cand
 export function examplesOf(tree: string, order: readonly string[], read: (path: string) => string): Example[] {
   const filesIn = (path: string) => readdirSync(join(tree, path), { withFileTypes: true }).flatMap((each) => (each.isFile() ? each.name : []))
   const shared = filesIn(FOLDER).filter((name) => /^(made-up-|deposit)/.test(name)).map((name): ExampleFile => ({ name, code: read(posix.join(FOLDER, name)) }))
+  const placeOf = (file: string) => (file === 'main.ts' ? 0 : file.endsWith('.html') ? 2 : 1)
   return order.map((name) => {
     const { title, about } = headOf(name, read)
     const own = filesIn(`${FOLDER}/${name}`)
-      .sort((a, b) => Number(a.endsWith('.html')) - Number(b.endsWith('.html')))
+      .sort((a, b) => placeOf(a) - placeOf(b))
       .map((file): ExampleFile => ({ name: `${name}/${file}`, code: read(posix.join(FOLDER, name, file)) }))
     const files = [...own]
     // A shared file can import another one, which the loop then comes to.
