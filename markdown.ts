@@ -86,3 +86,6 @@ export function withBreaks(text: string): string {
   const broken = (name: string) => name.replaceAll('/', '/<wbr>')
   return text.replace(/^```.*?^```$|^#.*$|`(@candlespan\/[\w/-]+)`|`[^`\n]+`|\]\([^)]*\)|@candlespan\/[\w/-]+/gms, (all, name?: string) => (name ? `<code>${broken(name)}</code>` : all.startsWith('@') ? broken(all) : all))
 }
+
+/** Its install commands name the version, because npm takes the newest one otherwise. */
+export const withPinned = (text: string, version: string) => text.replace(/^npm install .*/gm, (line) => line.replace(/@candlespan\/[\w-]+/g, `$&@${version}`))

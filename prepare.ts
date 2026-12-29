@@ -6,7 +6,7 @@ import { promisify } from 'node:util'
 import { isSingle } from './api.ts'
 import { examplesOf } from './examples.ts'
 import { inOrder, withAnchors } from './api-text.ts'
-import { bodyOf, withAddresses, withBreaks, withNamedCode, type Source } from './markdown.ts'
+import { bodyOf, withAddresses, withBreaks, withNamedCode, withPinned, type Source } from './markdown.ts'
 import { wrongSizes } from './packages.ts'
 import type { Group, Page } from './pages.ts'
 import { ADDRESS, OLDER_VERSIONS, RELEASED } from './release.ts'
@@ -53,7 +53,8 @@ async function writeReports(): Promise<void> {
 /** Below its title and its lead. */
 function markdownOf(page: Page): string {
   const guide = page.guide && pages.find(({ from, guide }) => !guide && from === page.guide!.replace(/#.*/, ''))
-  const text = withAddresses(`${guide ? `Guide: [${guide.title}](../${page.guide})\n\n` : ''}${bodyOf(page, textOf(page))}`, page, pages, source)
+  const all = withAddresses(`${guide ? `Guide: [${guide.title}](../${page.guide})\n\n` : ''}${bodyOf(page, textOf(page))}`, page, pages, source)
+  const text = OLDER ? withPinned(all, version) : all
   return !RELEASED && /^npm install @candlespan/m.test(text) ? `${NOT_YET}\n\n${text}` : text
 }
 

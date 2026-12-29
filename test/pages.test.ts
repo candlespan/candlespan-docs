@@ -7,7 +7,7 @@ import { expect, test } from 'vitest'
 import { apiOf } from '../api.ts'
 import { wrongLinks } from '../check.ts'
 import { inOrder, withAnchors } from '../api-text.ts'
-import { addressOf, bodyOf, withAddresses, withBreaks, withNamedCode, type Source } from '../markdown.ts'
+import { addressOf, bodyOf, withAddresses, withBreaks, withNamedCode, withPinned, type Source } from '../markdown.ts'
 import { entryPointsOf, wrongSizes } from '../packages.ts'
 import { addressIn, guidesOf, type Page } from '../pages.ts'
 import { speedOf } from '../speed.ts'
@@ -72,6 +72,10 @@ test('an older version leaves out the guides that it does not have, and the newe
   const read = (path: string) => (path === 'docs/react.md' ? '# React\n' : (() => { throw new Error(`no ${path}`) })())
   expect(guidesOf(read, (path) => path === 'docs/react.md').map(({ label, pages }) => [label, pages.map(({ title }) => title)])).toEqual([['Frameworks', ['React']]])
   expect(() => guidesOf(read)).toThrow('no docs/')
+})
+
+test('an older version installs itself and not the newest one', () => {
+  expect(withPinned("npm install @candlespan/core @candlespan/react react # two\nimport '@candlespan/core'", '0.1.0')).toBe("npm install @candlespan/core@0.1.0 @candlespan/react@0.1.0 react # two\nimport '@candlespan/core'")
 })
 
 test('a page leads to the same one of another version, or to all guides where it is gone', () => {
