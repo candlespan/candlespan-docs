@@ -15,7 +15,7 @@ npm run dev       # http://localhost:4321. Start it again after a change of a do
 npm run build     # writes dist/, the only place where the search works. Fails on a link to nothing
 npm test          # how the pages are made
 npm run test:site # the built site in Chromium, Firefox and WebKit
-npm run pictures  # after a change of the look: new pictures of the charts
+npm run pictures  # after a change of the look: new pictures of the charts. "-- social": only that for links
 ```
 
 ## A new version of the library

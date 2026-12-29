@@ -1,4 +1,5 @@
-// Usage: npm run pictures. Makes src/pictures/: our charts, dark and light, from the chart of the front page and from the gallery.
+// Usage: npm run pictures [-- NAME]. Makes src/pictures/: our charts, dark and light, from the chart of the front page and from the gallery.
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium } from '@playwright/test'
 import sharp from 'sharp'
@@ -29,6 +30,14 @@ const replaced = (code: string, from: string, to: string) => {
   return code.replace(from, to)
 }
 const withLook = (code: string) => replaced(code, 'modules: [', 'modules: [theme(look), ')
+const MARK = readFileSync(join(import.meta.dirname, 'favicon.svg'), 'utf8').replace('<svg', '<svg height="28"')
+const HEADER = `<header style="display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 18px; color: #f2f3f6; font: 600 21px system-ui, sans-serif">${MARK}Candlespan<span style="margin-left: auto; color: #b1b4bf; font-weight: 400; font-size: 17px">Open-source WebGL candlestick charts</span></header>`
+const LANDING = ofSite('social', 'landing', 800, 420)
+/** What a chat or a social network shows beside a link to the site. Only dark, and a PNG, because not each of them reads WebP. */
+const SOCIAL: Picture = {
+  ...LANDING,
+  change: (code) => `document.body.insertAdjacentHTML('afterbegin', ${JSON.stringify(HEADER)})\ndocument.querySelector('#chart').style.height = 'calc(100dvh - 56px)'\n${LANDING.change(code)}`,
+}
 /** Two thirds as large on the page. A smaller chart has its buttons below, as on a phone. */
 const PART = [882, 510] as const
 
@@ -57,7 +66,9 @@ own.add({ tool: 'horizontal-line', points: [{ time: top.time, price: top.high }]
 for (const name of ['Volume', 'Swing', 'Morning']) store.create(name)`,
   },
   { name: 'several-charts', size: [1000, 578], example: 'several-charts', change: withLook },
+  SOCIAL,
 ]
+const [only] = process.argv.slice(2)
 
 let shown = PICTURES[0]!
 let look = 'dark'
@@ -79,8 +90,8 @@ const server = await createServer({
 await server.listen()
 const browser = await chromium.launch()
 try {
-  for (shown of PICTURES) {
-    for (look of ['dark', 'light']) {
+  for (shown of PICTURES.filter(({ name }) => !only || name === only)) {
+    for (look of shown === SOCIAL ? ['dark'] : ['dark', 'light']) {
       server.moduleGraph.invalidateAll()
       const [width, height] = shown.size
       const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 2, locale: 'en-US', timezoneId: 'UTC' })
@@ -93,8 +104,10 @@ try {
       await page.waitForTimeout(1000) // what loads later is there by then
       if (shown.press) await page.getByRole('button', { name: shown.press }).first().click()
       await page.waitForTimeout(300)
-      const file = join(import.meta.dirname, `src/pictures/${shown.name}-${look}.webp`)
-      const { size } = await sharp(await page.screenshot()).resize({ width: shown.example === 'first-chart' ? width * 2 : 1176 }).webp({ quality: 80, effort: 6 }).toFile(file)
+      const taken = sharp(await page.screenshot())
+      const { size } = await (shown === SOCIAL
+        ? taken.resize({ width: 1200 }).png({ palette: true, effort: 10 }).toFile(join(import.meta.dirname, 'src/pictures/social.png'))
+        : taken.resize({ width: shown.example === 'first-chart' ? width * 2 : 1176 }).webp({ quality: 80, effort: 6 }).toFile(join(import.meta.dirname, `src/pictures/${shown.name}-${look}.webp`)))
       console.log(`${shown.name}-${look}: ${(size / 1000).toFixed(1)} kB`)
       await page.close()
     }
