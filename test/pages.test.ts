@@ -85,14 +85,14 @@ test('the table of the README gives the entry points, and a size that is not tru
 })
 
 test('the API has a page for each entry point, also for one without a row in the README', () => {
-  const reports: Record<string, string> = { 'api/feed.md': '## @candlespan/feed\n\n## @candlespan/feed/more\n', 'api/core.md': '# Core\n\n## @candlespan/core\n\n## @candlespan/core/inside\n' }
+  const reports: Record<string, string> = { 'api/feed.md': '## @candlespan/feed\n\n## @candlespan/feed/zh-CN\n', 'api/core.md': '# Core\n\n## @candlespan/core\n\n## @candlespan/core/inside\n' }
   const made = apiOf(Object.keys(reports), entryPointsOf(TABLE), (path) => reports[path]!)
   expect(made.map(({ label }) => label)).toEqual(['core', 'feed'])
   expect(made.flatMap(({ pages }) => pages.map(({ path, guide, description }) => [path, guide, description]))).toEqual([
     ['/api/core/', 'docs/options.md', 'Candles.'],
     ['/api/core/inside/', 'docs/modules.md', 'For authors of modules.'],
     ['/api/feed/', 'docs/feed.md', 'Prices.'],
-    ['/api/feed/more/', 'docs/feed.md', 'Belongs to @candlespan/feed.'],
+    ['/api/feed/zh-cn/', 'docs/feed.md', 'Belongs to @candlespan/feed.'],
   ])
 })
 
