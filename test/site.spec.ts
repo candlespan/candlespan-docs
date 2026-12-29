@@ -214,6 +214,8 @@ test('search engines find the site only at its own address', async ({ page, requ
   await expect(hidden).toHaveCount(1)
 })
 
+/** What the page has at an address of its own site. */
+const local = (address: string) => address.replace(ADDRESS, '')
 test('every page has a title and a description of its own', () => {
   const folder = join(import.meta.dirname, '../dist')
   const files = globSync('**/index.html', { cwd: folder }).filter((file) => !/^v\d|\/run\/|candlespan-monaco/.test(file))
@@ -225,6 +227,22 @@ test('every page has a title and a description of its own', () => {
     return [title, description]
   })
   for (const i of [0, 1]) expect(new Set(texts.map((each) => each[i])).size).toBe(files.length)
+})
+
+test('llms.txt leads to Markdown that is there, and each example has its files in it', async ({ page, request }) => {
+  test.skip(!ADDRESS, 'has no address')
+  const text = await (await request.get('/llms.txt')).text()
+  const links = [...text.matchAll(/\]\(([^)]+)\)/g)].map(([, to]) => to!)
+  expect(links.length).toBeGreaterThan(100)
+  for (const each of links) {
+    expect(each.startsWith(`${ADDRESS}/`), each).toBe(true)
+    expect((await request.get(local(each))).status(), each).toBe(200)
+  }
+  await page.goto('/examples/several-charts/')
+  const markdown = page.getByRole('link', { name: 'Markdown of this page' })
+  await expect(markdown).toHaveAttribute('href', '/examples/several-charts/index.md')
+  const example = await (await request.get('/examples/several-charts/index.md')).text()
+  for (const part of ['# Four linked charts', 'npm install @candlespan/core ', '- `several-charts/main.ts`', '- `made-up-market.ts`', 'export function createMarket']) expect(example).toContain(part)
 })
 
 test('Google Analytics starts only after a yes, and a no is kept', async ({ page }) => {
@@ -320,7 +338,7 @@ for (const tag of OLDER_VERSIONS) {
 
   test(`neither the sitemap nor the search of the newest version has ${tag}, and that has a search of its own`, async ({ page, request }) => {
     if (ADDRESS) expect(await (await request.get('/sitemap-0.xml')).text()).not.toContain(tag)
-    expect((await request.get(`/${tag}/sitemap-index.xml`)).status()).toBe(404)
+    for (const none of ['sitemap-index.xml', 'llms.txt', 'docs/index.md']) expect((await request.get(`/${tag}/${none}`)).status(), none).toBe(404)
     for (const [start, own] of [['/docs/', /^\/(?!v\d)/], [`/${tag}/docs/`, new RegExp(`^/${tag}/`)]] as const) {
       await page.goto(start)
       await page.getByRole('button', { name: 'Search docs' }).click()

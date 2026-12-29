@@ -6,7 +6,7 @@ The library is the submodule `library/`, a checkout of
 [candlespan/candlespan](https://github.com/candlespan/candlespan). The commit of it that is
 pinned here is the version that the site shows. Guides, API and examples come from there, so
 change their text in the library. `pages.ts` lists the pages with their headings and
-descriptions, and `example-texts.ts` has those of the examples.
+descriptions, and `example-texts.ts` has those of the examples. `/llms.txt` is made of both.
 
 ```sh
 git submodule update --init

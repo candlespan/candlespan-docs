@@ -6,6 +6,7 @@ import { promisify } from 'node:util'
 import { isSingle } from './api.ts'
 import { withText } from './example-texts.ts'
 import { examplesOf } from './examples.ts'
+import { exampleMarkdown, llmsText } from './for-agents.ts'
 import { inOrder, withAnchors } from './api-text.ts'
 import { bodyOf, withAddresses, withBreaks, withNamedCode, withPinned, type Source } from './markdown.ts'
 import { wrongSizes } from './packages.ts'
@@ -38,6 +39,7 @@ const source: Source = { read, isThere, anchorsOf, repository, ...(OLDER && { ol
 
 const { entryPoints, guides, api } = contentOf(tree, OLDER !== '')
 const pages = [...guides, ...api].flatMap((group) => group.pages)
+const versions = versionsOf(OLDER_VERSIONS)
 
 const NOT_YET = 'Version 0.1 is not on npm yet, so the install commands on this page work only after the release.'
 
@@ -61,7 +63,9 @@ function markdownOf(page: Page): string {
 
 /** The same page as Markdown. An older version has none, because such a file cannot say "noindex". */
 function writeMarkdown(path: string, title: string, text: string): void {
-  if (!OLDER) write(`${PUBLIC}${path}index.md`, `# ${title}\n\nCandlespan ${version}\n\n${text}`)
+  if (OLDER) return
+  const older = versions.filter(({ base, paths }) => base && paths.includes(path)).map(({ version, base }) => `[${version}](${base}${path})`)
+  write(`${PUBLIC}${path}index.md`, `# ${title}\n\nCandlespan ${version}${older.length ? `. This page in an older version: ${older.join(', ')}` : ''}\n\n${text}`)
 }
 
 /** A search shows about 160 characters, and the README says more of some entry points: only the sentences that fit. */
@@ -127,11 +131,14 @@ async function writeRest(): Promise<object> {
   write(`${PUBLIC}/robots.txt`, `User-agent: *\nAllow: /\n${ADDRESS && `Sitemap: ${new URL('/sitemap-index.xml', ADDRESS)}\n`}`)
   copyFileSync(join(LIBRARY, 'LICENSE'), at(`${PUBLIC}/LICENSE.txt`))
   const main = read('examples/gallery/first-chart/main.ts')
-  const own = (path: string) => ({ name: path.split('/').at(-1)!, code: readFileSync(at(path), 'utf8') })
+  const own = (path: string) => ({ name: path.split('/').at(-1)!, path: path.split('/').at(-1)!, code: readFileSync(at(path), 'utf8') })
   const examples = examplesOf(LIBRARY, ORDER, read).map(withText)
   const market = examples.flatMap(({ files }) => files).find(({ name }) => name === 'made-up-market.ts')!
   const about = 'Search, intervals, indicators and drawing tools, each loaded in a file of its own after the first candles.'
   const frontPage = withText({ name: 'front-page', title: 'The chart of the front page', about, files: [own('src/chart/landing.ts'), own('src/chart/frame.ts'), market] })
+  for (const example of [...examples, frontPage]) writeMarkdown(`/examples/${example.name}/`, example.heading, exampleMarkdown(example))
+  // Its links need the address of the site.
+  if (ADDRESS) write(`${PUBLIC}/llms.txt`, llmsText({ address: ADDRESS, version, repository, guides, api, examples, older: OLDER_VERSIONS }))
   return {
     ...{ coreSize, speed: speedOf(read('docs/performance.md')), examples },
     // Exactly what the file has, from the call on.
@@ -148,5 +155,5 @@ export async function prepare(): Promise<void> {
   for (const page of pages) writePage(page)
   writeIndexes()
   write(`${PUBLIC}/favicon.svg`, readFileSync(at('favicon.svg'), 'utf8'))
-  write('src/facts.json', JSON.stringify({ version, base: BASE, versions: versionsOf(OLDER_VERSIONS), repository, released: RELEASED, guides, api, ...rest }))
+  write('src/facts.json', JSON.stringify({ version, base: BASE, versions, repository, released: RELEASED, guides, api, ...rest }))
 }

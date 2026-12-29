@@ -10,6 +10,7 @@ import { inOrder, withAnchors } from '../api-text.ts'
 import { addressOf, bodyOf, withAddresses, withBreaks, withNamedCode, withPinned, type Source } from '../markdown.ts'
 import { withText } from '../example-texts.ts'
 import { examplesOf } from '../examples.ts'
+import { exampleMarkdown, llmsText, packagesOf } from '../for-agents.ts'
 import { ORDER } from '../library/examples/gallery/order.ts'
 import { entryPointsOf, wrongSizes } from '../packages.ts'
 import { addressIn, guidesOf, type Page } from '../pages.ts'
@@ -53,6 +54,40 @@ test('every guide and example has a heading and a description of its own that a 
   }
   for (const key of ['heading', 'description'] as const) expect(new Set(all.map((each) => each[key])).size).toBe(all.length)
   expect(() => withText({ name: 'new' })).toThrow('nothing about new')
+})
+
+test('an example as Markdown has every file that its code imports, at the place where the code looks for it', () => {
+  const read = (path: string) => readFileSync(root + path, 'utf8')
+  for (const example of examplesOf(root, ORDER, read)) {
+    const paths = example.files.map(({ path }) => path)
+    for (const { path, code } of example.files) {
+      // Code is whole, and a fence in it would end its block.
+      expect(code, path).not.toContain('```')
+      for (const [, to] of code.matchAll(/(?:from |import\(|href=|src=)['"](\.[^'"]+)['"]/g)) expect(paths, `${path} needs ${to}`).toContain(new URL(to!, `file:///${path}`).pathname.slice(1))
+    }
+    const text = exampleMarkdown(withText(example))
+    for (const { path, code } of example.files) expect(text).toContain(`### ${path}\n\n\`\`\`${path.split('.').at(-1)}\n${code.trimEnd()}\n\`\`\``)
+  }
+  const file = (code: string) => ({ name: 'a.ts', path: 'a.ts', code })
+  expect(packagesOf([file("import '@candlespan/toolbar/more'"), file("import x from '@candlespan/core/theme' // node_modules/@candlespan/scripts/dist")])).toEqual(['@candlespan/core', '@candlespan/toolbar'])
+})
+
+const site = {
+  ...{ address: 'https://us.example', version: '0.1.1', repository: 'https://host/us', older: ['v0.1.0'] },
+  guides: [{ label: 'Start', pages: [{ ...feed, label: 'Prices', heading: 'Connect prices', description: 'Live.' }] }],
+  api: [{ label: 'core', pages: [page('/api/core/', 'api/core.md', '@candlespan/core'), page('/api/core/i18n/de/', 'api/core.md', '@candlespan/core/i18n/de')] }],
+  examples: [{ name: 'drawings', heading: 'Draw', description: 'Lines.' }],
+}
+
+test('llms.txt has the version, and whole addresses of the Markdown of every guide, example and entry point', () => {
+  const text = llmsText(site)
+  expect(text).toMatch(/^# Candlespan\n\n> /)
+  expect(text).toContain('- Version: 0.1.1.')
+  expect(text).toContain('## Start\n\n- [Connect prices](https://us.example/docs/feed/index.md): Live.\n')
+  expect(text).toContain('## Examples\n\n- [Draw](https://us.example/examples/drawings/index.md): Lines.\n')
+  expect(text.slice(text.indexOf('## API'), text.indexOf('## Optional'))).toContain('/api/core/index.md')
+  expect(text.slice(text.indexOf('## Optional'))).toContain('/api/core/i18n/de/index.md')
+  expect(llmsText({ ...site, older: [] })).not.toContain('Older versions')
 })
 
 test('a page has its sections only, and no title twice', () => {
