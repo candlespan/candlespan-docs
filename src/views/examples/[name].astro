@@ -14,6 +14,7 @@ export function getStaticPaths() {
 }
 const { name, title, heading, description, about, files, install, ...others } = Astro.props
 const story = 'story' in others ? others.story : undefined
+const pageTitle = ('pageTitle' in others && others.pageTitle) || heading
 const Article = Object.entries(import.meta.glob<{ Content: AstroComponentFactory }>('../../articles/*.md', { eager: true })).find(([path]) => path.endsWith(`/${name}.md`))?.[1].Content
 const isFrontPage = name === 'front-page'
 /** The guides, then the pages of the API. */
@@ -21,7 +22,7 @@ const subjects = [facts.guides, facts.api].map((groups) => groups.flatMap(({ pag
 const withCode = (text: string) => text.replace(/`([^`]+)`/g, '<code>$1</code>')
 ---
 
-<StarlightPage frontmatter={{ title: heading, description, template: 'splash' }}>
+<StarlightPage frontmatter={{ title: pageTitle, description, template: 'splash' }}>
   <div class="not-content examples">
     <div class="crumb"><a href="/examples/">Examples</a></div>
     <h1 id="_top">{heading}</h1>

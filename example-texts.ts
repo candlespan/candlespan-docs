@@ -2,6 +2,8 @@
 
 export interface ExampleText {
   readonly heading: string
+  /** For the tab and the search engine, where the heading is too long: at most 47 characters. */
+  readonly pageTitle?: string
   readonly description: string
 }
 
@@ -19,6 +21,11 @@ const TEXTS: Record<string, ExampleText> = {
   'built-intervals': { heading: 'Build larger candles from one-minute OHLC bars', description: 'Resample 1-minute OHLC bars to 5-minute and hourly candles in TypeScript. See the source rows, a live update and a session that opens at 09:30.' },
   'by-code': { heading: 'Control a candlestick chart from your page', description: 'Set the range, fit the prices, open the list of indicators and save a picture of the chart with buttons of your own page.' },
   events: { heading: 'Trades, dividends and earnings on a chart', description: 'See buys, sells, dividends, earnings and a split at the bars where they belong, and add a kind of event of your own.' },
+  'websocket-reconnect': {
+    heading: 'How to recover missing candles after a WebSocket reconnect',
+    pageTitle: 'WebSocket candlesticks after a reconnect',
+    description: 'Disconnect a live chart, miss two candles and reconnect. See how TypeScript merges HTTP history with a newer WebSocket price.',
+  },
   alerts: { heading: 'Set price alerts on a candlestick chart', description: 'Set an alert at a price and see what happens when a simulated live price gets there. The alerts are kept in the browser.' },
   'market-info': { heading: 'Market status, trading hours and halts', description: 'See whether a market is open, its hours and other facts beside a live chart. Halt the trading and see what a trader is told.' },
   settings: { heading: 'Chart settings that are kept after a reload', description: 'Change the colors, the grid and the time zone in a form, reload the page and find them again. Includes a module with settings of its own.' },

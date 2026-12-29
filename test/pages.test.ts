@@ -60,8 +60,9 @@ test('the front page counts English and all documented translations', () => {
 test('every guide and example has a heading and a description of its own that a search can show whole', () => {
   const read = (path: string) => readFileSync(root + path, 'utf8')
   const all = [...guidesOf(read).flatMap(({ pages }) => pages), ...examplesOf(root, ORDER, read).map(withText), withText({ name: 'front-page' })]
-  for (const { heading, description } of all) {
-    expect(`${heading} · Candlespan`.length, heading).toBeLessThanOrEqual(61)
+  for (const { heading, description, ...others } of all) {
+    const title = ('pageTitle' in others && others.pageTitle) || heading
+    expect(`${title} · Candlespan`.length, title).toBeLessThanOrEqual(61)
     expect(description.length, description).toBeLessThanOrEqual(160)
   }
   for (const key of ['heading', 'description'] as const) expect(new Set(all.map((each) => each[key])).size).toBe(all.length)

@@ -71,6 +71,7 @@ export const SUBJECTS: Readonly<Record<string, readonly string[]>> = {
   'built-intervals': ['/docs/interval-menu/', '/api/core/built-intervals/', '/api/toolbar/interval-menu/'],
   'by-code': ['/docs/view/', '/docs/picture/', '/api/core/view/', '/api/toolbar/picture/'],
   events: ['/docs/events/', '/api/events/'],
+  'websocket-reconnect': ['/docs/datafeed/', '/api/core/', '/api/core/view/'],
   alerts: ['/docs/alerts/', '/api/alerts/'],
   'market-info': ['/docs/market-info/', '/api/market-info/'],
   settings: ['/docs/chart-settings/', '/api/toolbar/chart-settings/'],

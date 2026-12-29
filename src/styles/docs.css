@@ -83,6 +83,9 @@ main figure[data-demo] { margin: 24px 0 34px; }
 .ways { display: flex; flex-wrap: wrap; gap: 6px 22px; }
 .examples iframe { display: block; width: 100%; height: min(620px, 78vh); }
 .examples h2 { margin: 48px 0 18px; font-size: 32px; }
+/* The article of an example: as narrow as the other texts, only its code is wider. */
+.examples ~ :is(p, ul, ol) { max-width: 760px; }
+.examples + p { margin-top: 32px; }
 .prose { max-width: 760px; padding-bottom: 64px; }
 .prose h2 { margin: 36px 0 10px; font-size: 24px; }
 .prose ul { display: grid; gap: 8px; margin-top: 10px; padding-left: 20px; }
@@ -124,5 +127,7 @@ main figure[data-demo] { margin: 24px 0 34px; }
   .docgrid .frame { border-radius: 14px; }
   .examples { padding-top: 26px; }
   .examples iframe { height: 560px; max-height: 80vh; }
+  /* Its table has to be seen together with its buttons. */
+  .examples iframe[src*='websocket-reconnect'] { height: 690px; }
   .examples h2 { margin-top: 34px; font-size: 26px; }
 }
