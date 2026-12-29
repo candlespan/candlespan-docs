@@ -9,6 +9,7 @@ import { withText } from './example-texts.ts'
 import { examplesOf, packagesOf, withExamples } from './examples.ts'
 import { exampleMarkdown, llmsText } from './for-agents.ts'
 import { headersText } from './host-files.ts'
+import { iconsOf } from './icons.ts'
 import { KEY } from './indexnow.ts'
 import { inOrder, withAnchors } from './api-text.ts'
 import { addressOf, bodyOf, withAddresses, withBreaks, withMarkdownLinks, withNamedCode, withPinned, type Source } from './markdown.ts'
@@ -160,6 +161,7 @@ async function writeRest(): Promise<object> {
   if (articles.size) throw new Error(`${ARTICLES} has a text for no example: ${[...articles.keys()].join(', ')}`)
   // Its links need the address of the site.
   if (ADDRESS) write(`${PUBLIC}/llms.txt`, llmsText({ address: ADDRESS, version, repository, guides, api, examples, older: OLDER_VERSIONS }))
+  for (const [name, icon] of Object.entries(await iconsOf(readFileSync(at('favicon.svg'), 'utf8')))) writeFileSync(at(`${PUBLIC}/${name}`), icon)
   copyFileSync(at('src/pictures/social.png'), at(`${PUBLIC}/social.png`))
   return {
     ...{ coreSize, speed: speedOf(read('docs/performance.md')), examples },

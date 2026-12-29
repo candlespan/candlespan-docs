@@ -10,6 +10,7 @@ import type { Example } from './examples.ts'
 import { frameworks } from './frameworks.ts'
 import type { Group } from './pages.ts'
 import { ADDRESS } from './release.ts'
+import { iconTags } from './icons.ts'
 import { pictureTags } from './structured-data.ts'
 import { BASE, LIBRARY, OLDER } from './tree.ts'
 
@@ -57,7 +58,7 @@ export default defineConfig({
       titleDelimiter: '·',
       favicon: '/favicon.svg',
       disable404Route: true, // src/views/404.astro
-      head: [...analyticsHead(), ...(ADDRESS && !OLDER ? pictureTags(ADDRESS) : [{ tag: 'meta' as const, attrs: { name: 'robots', content: 'noindex' } }])],
+      head: [...analyticsHead(), ...(OLDER ? [] : iconTags), ...(ADDRESS && !OLDER ? pictureTags(ADDRESS) : [{ tag: 'meta' as const, attrs: { name: 'robots', content: 'noindex' } }])],
       customCss: ['./src/styles/site.css', './src/styles/docs.css', './src/styles/starlight.css'],
       components: ours(['Header', 'PageFrame', 'TwoColumnContent', 'PageTitle', 'PageSidebar', 'Footer']),
       routeMiddleware: './src/route.ts',
