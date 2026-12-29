@@ -33,7 +33,7 @@ const [href, start] = isApi(Astro.url.pathname) ? [`${facts.base}/api/`, 'API re
 }
 {hasSidebar && <h1 id="_top" set:html={entry.data.title.replaceAll('/', '/<wbr>')} />}
 {/* The name of an entry point breaks after a slash. */}
-{/* Sections out of the middle of a document have no first sentence of their own. */}
-{page?.sections && <p class="lead">{page.description}</p>}
+{/* Sections out of the middle of a document have no first sentence of their own, and a chart needs one above it. */}
+{(page?.sections || page?.demo) && <p class="lead">{page.description}</p>}
 {/* The code of this chart fits the newest version only. */}
-{page?.demo && !facts.base && <ChartFrame demo={page.demo} source="/examples/first-chart/" />}
+{page?.demo && !facts.base && <ChartFrame demo={page.demo} />}

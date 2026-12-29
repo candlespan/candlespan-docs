@@ -1,5 +1,14 @@
 // Puts a running chart in place of its picture. The picture stays when anything fails.
-const DEMOS = { landing: () => import('./landing.ts'), first: () => import('./first.ts') }
+import type { Demo, Start } from './demo.ts'
+
+const DEMOS: Record<string, () => Promise<{ start: Start }>> = {
+  landing: () => import('./landing.ts'),
+  first: () => import('./first.ts'),
+  react: () => import('./react.ts'),
+  vue: () => import('./vue.ts'),
+  svelte: () => import('./svelte.ts'),
+  angular: () => import('./angular.ts'),
+}
 
 /** The page has been drawn with its picture before any code of the chart is loaded. */
 const painted = new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve)))
@@ -17,29 +26,29 @@ function whenNear(element: Element): Promise<void> {
 
 async function open(frame: HTMLElement): Promise<void> {
   await Promise.all([painted, whenNear(frame)])
-  const [{ start }, { dark, light, theme }] = await Promise.all([DEMOS[frame.dataset.demo as keyof typeof DEMOS](), import('@candlespan/core/theme')])
+  const [{ start }, { dark, light, theme }] = await Promise.all([DEMOS[frame.dataset.demo!]!(), import('@candlespan/core/theme')])
   const look = () => theme(document.documentElement.dataset.theme === 'light' ? light : dark)
 
   const box = frame.querySelector<HTMLElement>('.chart')!
-  let demo!: ReturnType<typeof start>
+  let demo!: Demo
   const seen = new Promise<void>((resolve, reject) => {
     demo = start(box, look(), {
       onReadout: (readout) => readout && resolve(),
       onError: (error) => (error.code === 'webgl-unavailable' ? reject(error) : console.error(error)),
     })
   })
-  const { chart, setLook, go, stop } = demo
+  const { ready, setLook, go, stop, end } = demo
   const themes = new MutationObserver(() => setLook(look()))
   const sight = new IntersectionObserver(([entry]) => (entry!.isIntersecting ? go() : stop()))
   const close = () => {
     themes.disconnect()
     sight.disconnect()
     stop()
-    chart.destroy()
+    end()
   }
   try {
     // With all its buttons, or they would push the candles down.
-    await Promise.all([seen, chart.ready()])
+    await Promise.all([seen, ready()])
   } catch (error) {
     close()
     throw error

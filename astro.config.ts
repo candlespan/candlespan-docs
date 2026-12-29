@@ -4,6 +4,7 @@ import starlight from '@astrojs/starlight'
 import { defineConfig } from 'astro/config'
 import { analyticsHead } from './analytics.ts'
 import { isSingle } from './api.ts'
+import { frameworks } from './frameworks.ts'
 import type { Group } from './pages.ts'
 import { ADDRESS } from './release.ts'
 import { pictureTags } from './structured-data.ts'
@@ -30,6 +31,7 @@ export default defineConfig({
   trailingSlash: 'always',
   devToolbar: { enabled: false },
   vite: {
+    plugins: [frameworks],
     resolve: { alias: [...aliases(`${LIBRARY}/`), { find: /^#gallery\//, replacement: `${LIBRARY}/examples/gallery/` }] },
     build: { target: 'es2022' },
   },

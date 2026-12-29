@@ -17,7 +17,12 @@
       "@candlespan/toolbar/chart-settings": ["./library/src/menus/chart-settings.ts"],
       "@candlespan/toolbar/*": ["./library/src/*.ts"],
       "@candlespan/indicators/volume": ["./library/src/volume.ts"],
-      "@candlespan/*": ["./library/src/*.ts"]
+      "@candlespan/*": ["./library/src/*.ts"],
+      "react": ["./library/node_modules/@types/react"],
+      "react-dom/client": ["./library/node_modules/@types/react-dom/client.d.ts"],
+      "vue": ["./library/node_modules/vue"],
+      "svelte": ["./library/node_modules/svelte"],
+      "@angular/*": ["./library/node_modules/@angular/*"]
     }
   },
   "include": ["*.ts", "src/env.d.ts", "src/chart", "test"],

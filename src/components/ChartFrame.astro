@@ -1,13 +1,19 @@
 ---
 // The picture of a chart, and the chart itself as soon as it runs. The place is as large from the beginning.
+import facts from '../facts.json'
+import type { Page } from '../../pages.ts'
 import Icon from './Icon.astro'
 import Shot from './Shot.astro'
 
 interface Props {
-  demo: 'landing' | 'first'
-  source: string
+  demo: 'landing' | NonNullable<Page['demo']>
+  /** Where the code of this chart is. */
+  source?: string
 }
-const { demo, source } = Astro.props
+const { demo, source = '/examples/first-chart/' } = Astro.props
+const framework = demo !== 'landing' && demo !== 'first' && demo
+/** The chart is the same one, whatever puts it on the page. */
+const picture = framework ? 'first' : demo
 const ALT = {
   landing: 'A chart with made-up prices of ACME: hollow blue candles rise, solid ochre ones fall, with two moving averages, volume below, drawing tools at the left and buttons above.',
   first: 'A chart with made-up prices of ACME: hollow blue candles rise, solid ochre ones fall, and volume is below.',
@@ -17,15 +23,21 @@ const ALT = {
 <figure class="not-content" data-demo={demo}>
   <div class="frame">
     <div class="stage">
-      <Shot name={demo} alt={ALT[demo]} hasSmall />
+      <Shot name={picture} alt={ALT[picture]} hasSmall />
       <div class="chart"></div>
     </div>
     <p class="failed" role="status"></p>
     <noscript><p class="failed shown">Chart preview. Enable JavaScript for the interactive chart.</p></noscript>
   </div>
   <figcaption>
-    <span><span class="dot"></span>Simulated prices<span class="play"> · Drag to pan, pinch or use + and − to zoom</span></span>
-    <a class="forward" href={source}>View source <Icon name="open" /></a>
+    <span><span class="dot"></span>Simulated prices{framework && ` · Runs with @candlespan/${framework}`}<span class="play"> · Drag to pan, pinch or use + and − to zoom</span></span>
+    {
+      framework ? (
+        <a class="forward" href={`${facts.repository}/tree/v${facts.version}/examples/${framework}`}>Whole project <Icon name="open" /></a>
+      ) : (
+        <a class="forward" href={source}>View source <Icon name="open" /></a>
+      )
+    }
   </figcaption>
 </figure>
 

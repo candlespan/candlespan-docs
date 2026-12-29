@@ -16,7 +16,7 @@ export interface Page {
   /** For a search engine, and the first lines of a page that has only some sections. */
   readonly description: string
   /** The chart above the text. */
-  readonly demo?: 'first'
+  readonly demo?: 'first' | 'react' | 'vue' | 'svelte' | 'angular'
   /** Of a page of the API: the document that explains it, from the root of the repository. */
   readonly guide?: string
 }
@@ -61,10 +61,10 @@ const GROUPS: readonly { readonly label: string; readonly pages: readonly Entry[
     label: 'Frameworks',
     pages: [
       readme('frameworks', 'With or without a framework', 'Candlestick charts for JavaScript frameworks', 'The chart works with any framework or with none. Find the install command and a short example for React, Vue, Svelte and Angular.', ['React', 'Vue', 'Svelte', 'Angular', 'Other frameworks']),
-      guide('react', 'React candlestick chart with TypeScript', 'Build a live candlestick chart in React 18 or 19. Copy a complete App.tsx and learn how to use props, refs, themes and Next.js.'),
-      guide('vue', 'Vue 3 candlestick chart with TypeScript', 'Create a live candlestick chart in Vue 3.5 or newer with useChart. Includes a complete App.vue, volume, saved settings and Nuxt.'),
-      guide('svelte', 'Svelte 5 candlestick chart', 'Create a live candlestick chart with an attachment for Svelte 5.32 or newer. Copy App.svelte, add volume, save settings and use SvelteKit.'),
-      guide('angular', 'Angular candlestick chart component', 'Embed a live candlestick chart in Angular 20, 21 or 22. Includes a complete component, chart options, zone.js and server rendering.'),
+      { ...guide('react', 'React candlestick chart with TypeScript', 'Build a live candlestick chart in React 18 or 19. Copy a complete App.tsx and learn how to use props, refs, themes and Next.js.'), demo: 'react' },
+      { ...guide('vue', 'Vue 3 candlestick chart with TypeScript', 'Create a live candlestick chart in Vue 3.5 or newer with useChart. Includes a complete App.vue, volume, saved settings and Nuxt.'), demo: 'vue' },
+      { ...guide('svelte', 'Svelte 5 candlestick chart', 'Create a live candlestick chart with an attachment for Svelte 5.32 or newer. Copy App.svelte, add volume, save settings and use SvelteKit.'), demo: 'svelte' },
+      { ...guide('angular', 'Angular candlestick chart component', 'Embed a live candlestick chart in Angular 20, 21 or 22. Includes a complete component, chart options, zone.js and server rendering.'), demo: 'angular' },
     ],
   },
   {

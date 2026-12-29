@@ -1,11 +1,12 @@
 // The chart of the front page. The market is made up in the browser, so it needs no server and no key.
-import { createChart, type ChartOptions, type Datafeed, type Interval, type ModuleEntry } from '@candlespan/core'
+import { createChart, type Datafeed, type Interval, type ModuleEntry } from '@candlespan/core'
 import { builtIntervals } from '@candlespan/core/built-intervals'
 import { volume } from '@candlespan/indicators/volume'
 import { intervalMenu } from '@candlespan/toolbar/interval-menu'
 import { quote } from '@candlespan/toolbar/quote'
 import { symbolSearch } from '@candlespan/toolbar/symbol-search'
 import { createMarket } from '#gallery/made-up-market.ts'
+import type { Start } from './demo.ts'
 
 const COMPANIES = [
   { symbol: 'ACME', description: 'Acme Corporation', market: createMarket({ seed: 7, start: 100 }) },
@@ -46,7 +47,7 @@ const tools = () =>
 const settings = () => import('@candlespan/toolbar/chart-settings').then(({ chartSettings }) => chartSettings())
 const more = () => import('@candlespan/toolbar/more').then((module) => module.more())
 
-export function start(container: HTMLElement, look: ModuleEntry, events: Pick<ChartOptions, 'onReadout' | 'onError'>) {
+export const start: Start = (container, look, events) => {
   const modules = [
     symbolSearch({
       search: async (text) => COMPANIES.filter(({ symbol, description }) => `${symbol} ${description}`.toUpperCase().includes(text.toUpperCase())),
@@ -64,9 +65,10 @@ export function start(container: HTMLElement, look: ModuleEntry, events: Pick<Ch
     ...events,
   })
   return {
-    chart,
-    setLook: (next: ModuleEntry) => chart.update({ modules: [next, ...modules] }),
+    ready: () => chart.ready(),
+    setLook: (next) => chart.update({ modules: [next, ...modules] }),
     go: () => COMPANIES.forEach(({ market }) => market.go()),
     stop: () => COMPANIES.forEach(({ market }) => market.stop()),
+    end: () => chart.destroy(),
   }
 }
