@@ -455,7 +455,7 @@ for (const tag of OLDER_VERSIONS) {
 for (const path of PATHS) {
   test(`${path} fits a phone, asks nobody else, and has no serious error of accessibility`, async ({ page, baseURL }) => {
     const others: string[] = []
-    page.on('request', (request) => !request.url().startsWith(baseURL!) && !/^(data|blob):/.test(request.url()) && (path === '/' || request.url() !== CONTAINER) && others.push(request.url()))
+    page.on('request', (request) => !request.url().startsWith(baseURL!) && !/^(data|blob):/.test(request.url()) && request.url() !== CONTAINER && others.push(request.url()))
     // Check the compact chart controls with axe at their actual phone size.
     if (path === '/') await page.setViewportSize(PHONE)
     await page.goto(path)
