@@ -7,7 +7,7 @@ The library is the submodule `library/`, a checkout of
 pinned here is the version that the site shows. Guides, API and examples come from there, so
 change their text in the library. `pages.ts` lists the pages with their headings and
 descriptions, `example-texts.ts` has those of the examples, and `example-stories.ts` what the page
-of an example says besides its code. `/llms.txt` is made of the first two.
+of an example says besides its code. `api-links.ts` lists the guides that explain a name of the API. `/llms.txt` is made of the first two.
 
 ```sh
 git submodule update --init

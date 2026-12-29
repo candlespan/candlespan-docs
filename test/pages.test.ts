@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { expect, test } from 'vitest'
 import { apiOf, languageCount } from '../api.ts'
 import { lostAnchors, wrongLinks } from '../check.ts'
+import { rowBelow, withApiLinks } from '../api-links.ts'
 import { inOrder, withAnchors } from '../api-text.ts'
 import { addressOf, bodyOf, withAddresses, withBreaks, withNamedCode, withPinned, type Source } from '../markdown.ts'
 import { withText } from '../example-texts.ts'
@@ -224,6 +225,22 @@ test('a page of the API has functions first, then the types that they name, then
   // Nothing is lost.
   expect(inOrder(REPORT).split('\n').sort()).toEqual(REPORT.split('\n').sort())
   expect([...withAnchors(REPORT).matchAll(/<h2 id="(\w+)">/g)].map(([, id]) => id)).toEqual(['make', 'Options', 'Result', 'Alone', 'list'])
+})
+
+test('below a declaration stand its guides and the types of the page that it names, and else nothing', () => {
+  const names = ['Alone', 'Options', 'Result']
+  const code = "/** Not Alone. */\nexport interface Options { Result?: 'Alone'; own: Options; to: Result | Other }"
+  expect(rowBelow('Options', code, names, [])).toBe('\n<p class="related"><span data-pagefind-ignore>Types: <a href="#Result">Result</a></span></p>\n')
+  expect(rowBelow('Alone', 'export interface Alone { a: 1 }', names, [['Rules', '/docs/feed/#rules']])).toContain('<span>Guide: <a href="/docs/feed/#rules">Rules</a></span></p>')
+  expect(rowBelow('Alone', 'export interface Alone { a: 1 }', names, [])).toBe('')
+  expect(withAnchors(REPORT, (name) => (name === 'list' ? [['Lists', '/docs/lists/']] : []))).toMatch(/export const list: 1;\n```\n\n<p class="related".*Lists/)
+})
+
+test('a guide leads back to the names that it explains, beside their declaration or their heading', () => {
+  const guide = 'A\n\n```ts\nexport interface Datafeed {\n}\n```\n\nB\n\n## What you see, and what to do\n\nC\n'
+  expect(withApiLinks(guide, 'docs/datafeed.md', anchorsOf)).toBe(guide.replace('B', 'API: [Datafeed](/api/core/#Datafeed)\n\nB').replace('to do\n', 'to do\n\nAPI: [ChartErrorCode](/api/core/#ChartErrorCode)\n'))
+  expect(withApiLinks('A', 'docs/other.md', anchorsOf)).toBe('A')
+  expect(() => withApiLinks('A', 'docs/options.md', anchorsOf)).toThrow('docs/options.md#options has no place')
 })
 
 test('a comment on a page of the API is broken by the page and not by its source', () => {

@@ -1,4 +1,5 @@
 // The text of a page of the API, made of the block of code that a report has for one entry point.
+import { rowBelow } from './api-links.ts'
 
 interface Part {
   readonly name: string
@@ -42,11 +43,12 @@ const flowing = (code: string) =>
     return `${indent}/** ${paragraphs.join(`\n${indent} *\n${indent} * `)} */`
   })
 
-/** The same with a heading and a block for each name. */
-export function withAnchors(report: string): string {
+/** The same with a heading and a block for each name, and below it what explains it. `guidesOf` gives the text and the address of each such link. */
+export function withAnchors(report: string, guidesOf: (name: string) => readonly (readonly [text: string, address: string])[] = () => []): string {
   const block = (code: string) => `\`\`\`ts wrap title="TypeScript"\n${flowing(code).trimEnd()}\n\`\`\`\n`
   return report.replace(BLOCK, (_, code: string) => {
     const { named, others, inner } = partsOf(code)
-    return [...named.map(({ name, code }) => `<h2 id="${name}">${name}</h2>\n\n${block(code)}`), ...[others, inner].filter(Boolean).map(block)].join('\n')
+    const names = named.map(({ name }) => name)
+    return [...named.map(({ name, code }) => `<h2 id="${name}">${name}</h2>\n\n${block(code)}${rowBelow(name, code, names, guidesOf(name))}`), ...[others, inner].filter(Boolean).map(block)].join('\n')
   })
 }

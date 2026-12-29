@@ -4,11 +4,12 @@ import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writ
 import { dirname, join } from 'node:path'
 import { promisify } from 'node:util'
 import { isSingle, languageCount } from './api.ts'
+import { EXPLAINED, withApiLinks } from './api-links.ts'
 import { withText } from './example-texts.ts'
 import { examplesOf, packagesOf, withExamples } from './examples.ts'
 import { exampleMarkdown, llmsText } from './for-agents.ts'
 import { inOrder, withAnchors } from './api-text.ts'
-import { bodyOf, withAddresses, withBreaks, withNamedCode, withPinned, type Source } from './markdown.ts'
+import { addressOf, bodyOf, withAddresses, withBreaks, withNamedCode, withPinned, type Source } from './markdown.ts'
 import { wrongSizes } from './packages.ts'
 import { withOldAnchors } from './old-anchors.ts'
 import type { Group, Page } from './pages.ts'
@@ -58,7 +59,7 @@ async function writeReports(): Promise<void> {
 function markdownOf(page: Page): string {
   const guide = page.guide && pages.find(({ from, guide }) => !guide && from === page.guide!.replace(/#.*/, ''))
   const all = withAddresses(`${guide ? `Guide: [${guide.title}](../${page.guide})\n\n` : ''}${bodyOf(page, textOf(page))}`, page, pages, source)
-  const text = OLDER ? withPinned(all, version) : withExamples(all, page.path, read)
+  const text = OLDER ? withPinned(all, version) : withExamples(isApi(page) ? all : withApiLinks(all, page.from, anchorsOf), page.path, read)
   return !RELEASED && /^npm install @candlespan/m.test(text) ? `${NOT_YET}\n\n${text}` : text
 }
 
@@ -72,9 +73,12 @@ function writeMarkdown(path: string, title: string, text: string): void {
 /** A search shows about 160 characters, and the README says more of some entry points: only the sentences that fit. */
 const shortened = (text: string) => (text.length > 160 && text.slice(0, text.lastIndexOf('. ', 159) + 1)) || text
 
+/** What explains a name of a page of the API. Only in the newest version, whose documents the list is written for. */
+const guidesTo = (page: Page) => (name: string) => ((!OLDER && EXPLAINED[`${page.path}#${name}`]) || []).map(([text, target]) => [text, addressOf(`../${target}`, page, pages, source)] as const)
+
 function writePage(page: Page): void {
   const text = markdownOf(page)
-  const shown = withBreaks(withNamedCode(isApi(page) ? withAnchors(text) : OLDER ? text : withOldAnchors(text, page.path)))
+  const shown = withBreaks(withNamedCode(isApi(page) ? withAnchors(text, guidesTo(page)) : OLDER ? text : withOldAnchors(text, page.path)))
   const { title, heading, description } = page
   const frontmatter = { title: heading, description: isApi(page) ? shortened(`TypeScript API of ${title}: ${description}`) : description }
   write(`${PAGES_FOLDER}${page.path.replace(/\/$/, '')}.md`, `---\n${JSON.stringify(frontmatter)}\n---\n\n${shown}`)

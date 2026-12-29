@@ -129,3 +129,14 @@ test('an example, its guide and its page of the API lead to each other', async (
   await main.locator('a[href="/examples/drawings/"]').click()
   await expect(page).toHaveURL('/examples/drawings/')
 })
+
+test('a declaration leads to its guide and to a type that it names, and the guide leads back', async ({ page }) => {
+  await page.goto('/api/core/#Datafeed')
+  const row = page.locator('.related').filter({ has: page.locator('a[href="/docs/datafeed/#rules"]') })
+  await row.getByRole('link', { name: 'BarsRequest' }).click()
+  await expect(page.getByRole('heading', { level: 2, name: 'BarsRequest' })).toBeInViewport()
+  await row.getByRole('link', { name: 'Gaps and reconnects' }).click()
+  await expect(page).toHaveURL('/docs/datafeed/#gaps')
+  await page.getByRole('main').locator('a[href="/api/core/#Datafeed"]').click()
+  await expect(page.getByRole('heading', { level: 2, name: 'Datafeed', exact: true })).toBeInViewport()
+})
