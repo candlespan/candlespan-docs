@@ -6,6 +6,7 @@ import ChartFrame from '../../components/ChartFrame.astro'
 import CodeBlock from '../../components/CodeBlock.astro'
 import Icon from '../../components/Icon.astro'
 import { SUBJECTS } from '../../../example-stories.ts'
+import { stackblitzOf } from '../../../examples.ts'
 import MarkdownLink from '../../components/MarkdownLink.astro'
 import facts from '../../facts.json'
 
@@ -40,7 +41,7 @@ const withCode = (text: string) => text.replace(/`([^`]+)`/g, '<code>$1</code>')
       ) : (
         <figure>
           <iframe class="frame" src={`/examples/${name}/run/`} title={`Example: ${title}`} loading="lazy" />
-          <figcaption><span><span class="dot" />Simulated prices</span><span class="ways"><a class="forward" href="#code">Full source</a><a class="forward" href="#run">Run it locally</a><a class="forward" href={`/examples/${name}/run/`}>Open alone <Icon name="open" /></a></span></figcaption>
+          <figcaption><span><span class="dot" />Simulated prices</span><span class="ways"><a class="forward" href="#code">Full source</a><button class="forward" form="stackblitz">Edit on StackBlitz <Icon name="open" /></button><a class="forward" href="#run">Run it locally</a><a class="forward" href={`/examples/${name}/run/`}>Open alone <Icon name="open" /></a></span></figcaption>
         </figure>
       )
     }
@@ -68,10 +69,13 @@ const withCode = (text: string) => text.replace(/`([^`]+)`/g, '<code>$1</code>')
     {
       !isFrontPage && (
         <>
+          <form id="stackblitz" method="post" action={`https://stackblitz.com/run?file=${name}/main.ts&initialpath=/${name}/`} target="_blank">
+            {Object.entries(stackblitzOf({ name, title, files, install }, facts.version)).map(([field, value]) => <input type="hidden" name={field} value={value} />)}
+          </form>
           <h2 id="run">Run it locally</h2>
           <p>You need Node 22.12 or newer. In an empty folder, install the packages:</p>
           <CodeBlock code={install} name="install.sh" title="Terminal" />
-          <p>Put {files.length} files there. Copy each from its tab above, or take them from <a href={`${facts.repository}/tree/v${facts.version}/examples/gallery/${name}`}>this folder on GitHub</a> and the one around it. Keep the folders, because the files import each other:</p>
+          <p>Put {files.length} files there. Copy each from its tab above, or take them from <a href={`${facts.repository}/tree/main/examples/gallery/${name}`}>this folder on GitHub</a> and the one around it. Keep the folders, because the files import each other:</p>
           <CodeBlock code={files.map((file) => file.name).join('\n')} name="files.txt" title="Files" />
           <p>Then start it. Your browser opens the example:</p>
           <CodeBlock code={`npx vite --open /${name}/`} name="start.sh" title="Terminal" />

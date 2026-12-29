@@ -129,5 +129,7 @@ main figure[data-demo] { margin: 24px 0 34px; }
   .examples iframe { height: 560px; max-height: 80vh; }
   /* Its table has to be seen together with its buttons. */
   .examples iframe[src*='websocket-reconnect'] { height: 690px; }
+  /* Its rows and buttons stand above the chart, and what a press does has to be in sight. */
+  .examples iframe[src*='/csv-candlestick-chart/'] { height: 770px; max-height: none; }
   .examples h2 { margin-top: 34px; font-size: 26px; }
 }

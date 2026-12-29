@@ -10,6 +10,7 @@ export interface ExampleText {
 const TEXTS: Record<string, ExampleText> = {
   everything: { heading: 'Trading chart with drawing tools and indicators', description: 'One live chart with indicators, drawings, alerts, saved layouts and a symbol search. Each control is one module in the TypeScript source.' },
   'first-chart': { heading: 'WebGL candlestick chart with volume', description: 'Run a TypeScript candlestick chart with simulated live prices and volume. Inspect the complete source and replace the example feed.' },
+  'csv-candlestick-chart': { heading: 'Build a candlestick chart from a CSV file', description: 'Load an OHLC or OHLCV file in your browser. Check timestamps, find duplicate rows and plot candles with optional volume in TypeScript.' },
   indicators: { heading: 'Candlestick chart with technical indicators', description: 'Try Bollinger Bands, VWAP and stochastic indicators on a live chart. See how to add built-in studies and two custom indicators.' },
   'indicator-sets': { heading: 'Save and switch sets of indicators', description: 'Put several indicators on a chart with one press, save sets of your own, and undo the change. Includes the TypeScript for sets that you offer.' },
   'volume-studies': { heading: 'Volume profile on a candlestick chart', description: 'Explore volume by price on a candlestick chart and read the price range with the highest volume from TypeScript.' },

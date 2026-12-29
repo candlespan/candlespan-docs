@@ -18,7 +18,7 @@ The rows are what the made-up exchange has sent. The last row is read from the c
 
 ## Which intervals you can build
 
-```ts
+```ts title="main.ts"
 datafeed: builtIntervals(exchange, { '5m': '1m', '1h': '1m', '1W': '1D' })
 ```
 

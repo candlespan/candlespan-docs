@@ -68,6 +68,26 @@ export function excerptOf(code: string, wanted: Story['lines']): string {
 /** Each package once, the core first: '@candlespan/indicators' for '@candlespan/indicators/volume'. */
 export const packagesOf = (files: readonly ExampleFile[]) => [...new Set(['@candlespan/core', ...files.flatMap(({ code }) => [...code.matchAll(/(?:from |import |import\()'(@candlespan\/[\w-]+)/g)].map(([, name]) => name!)).sort()])]
 
+/** The fields of a form that opens the example in the editor of StackBlitz, with the same folders as on the page. */
+export function stackblitzOf({ name, title, files, install }: Pick<Example, 'name' | 'title' | 'files' | 'install'>, version: string): Record<string, string> {
+  const [, , ...copies] = install.split('\n')
+  const project = {
+    name: `candlespan-${name}`,
+    private: true,
+    type: 'module',
+    // It starts more than once there, and then the folder exists.
+    scripts: { ...(copies.length > 0 && { prestart: copies.join(' && ').replace('mkdir ', 'mkdir -p ') }), start: 'vite' },
+    dependencies: Object.fromEntries(packagesOf(files).map((each) => [each, `^${version}`])),
+    devDependencies: { vite: '^8.4.0' },
+  }
+  return {
+    'project[title]': `Candlespan: ${title}`,
+    'project[template]': 'node',
+    ...Object.fromEntries(files.map(({ name: file, code }) => [`project[files][${file}]`, code])),
+    'project[files][package.json]': JSON.stringify(project, null, 2),
+  }
+}
+
 export function examplesOf(tree: string, order: readonly string[], read: (path: string) => string): Example[] {
   const filesIn = (path: string) => readdirSync(join(tree, path), { withFileTypes: true }).flatMap((each) => (each.isFile() ? each.name : []))
   const shared = filesIn(FOLDER).filter((name) => /^(made-up-|deposit)/.test(name)).map((name): ExampleFile => ({ name, code: read(posix.join(FOLDER, name)) }))

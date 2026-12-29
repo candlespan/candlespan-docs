@@ -8,7 +8,7 @@ import { CONTAINER } from '../analytics.ts'
 import { ADDRESS, OLDER_VERSIONS, RELEASED } from '../release.ts'
 
 const AXE = createRequire(import.meta.url).resolve('axe-core/axe.min.js')
-const PATHS = ['/', '/docs/', '/docs/first-chart/', '/docs/datafeed/', '/docs/packages/', '/docs/frameworks/', '/docs/react/', '/docs/vue/', '/docs/svelte/', '/docs/angular/', '/licence/', '/privacy/', '/api/', '/api/core/', '/examples/', '/examples/indicators/', '/examples/several-charts/', '/examples/websocket-reconnect/', '/examples/script-editor/', '/not/there/', ...OLDER_VERSIONS.flatMap((tag) => ['docs', 'docs/first-chart', 'api/core', 'changelog'].map((path) => `/${tag}/${path}/`))]
+const PATHS = ['/', '/docs/', '/docs/first-chart/', '/docs/datafeed/', '/docs/packages/', '/docs/frameworks/', '/docs/react/', '/docs/vue/', '/docs/svelte/', '/docs/angular/', '/licence/', '/privacy/', '/api/', '/api/core/', '/examples/', '/examples/csv-candlestick-chart/', '/examples/indicators/', '/examples/several-charts/', '/examples/websocket-reconnect/', '/examples/script-editor/', '/not/there/', ...OLDER_VERSIONS.flatMap((tag) => ['docs', 'docs/first-chart', 'api/core', 'changelog'].map((path) => `/${tag}/${path}/`))]
 const PHONE = { width: 390, height: 844 }
 
 const frame = (page: Page) => page.locator('[data-demo]')

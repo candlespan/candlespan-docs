@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { expect, test } from 'vitest'
 import { apiOf } from '../api.ts'
 import { STORIES, SUBJECTS } from '../example-stories.ts'
-import { examplesOf, excerptOf, withExamples } from '../examples.ts'
+import { examplesOf, excerptOf, stackblitzOf, withExamples } from '../examples.ts'
 import { ORDER } from '../library/examples/gallery/order.ts'
 import { entryPointsOf } from '../packages.ts'
 import { guidesOf } from '../pages.ts'
@@ -49,4 +49,13 @@ test('a guide and a page of the API lead to the examples that show them', () => 
   expect(withExamples('Text\n', '/docs/drawings/', page)).toBe('Text\n\n## Running examples\n\n- [Lines](/examples/drawings/)\n')
   expect(withExamples('Guide: [D](/docs/d/)\n\nText\n', '/api/drawings/', page)).toBe('Guide: [D](/docs/d/) · Examples: [Lines](/examples/drawings/)\n\nText\n')
   expect(withExamples('Text\n', '/docs/more/', page)).toBe('Text\n')
+})
+
+test('StackBlitz gets each file of an example, its packages, and what has to be copied before it starts', () => {
+  const [first, scripts] = ['first-chart', 'script-editor'].map((name) => stackblitzOf(examples.find((each) => each.name === name)!, '1.2.3'))
+  expect(Object.keys(first!)).toEqual(['project[title]', 'project[template]', 'project[files][first-chart/main.ts]', 'project[files][first-chart/index.html]', 'project[files][made-up-market.ts]', 'project[files][package.json]'])
+  const [plain, copying] = [first, scripts].map((fields) => JSON.parse(fields!['project[files][package.json]']!))
+  expect(plain.dependencies).toEqual({ '@candlespan/core': '^1.2.3', '@candlespan/indicators': '^1.2.3' })
+  expect(plain.scripts).toEqual({ start: 'vite' })
+  expect(copying.scripts.prestart).toMatch(/^mkdir -p public && cp .*sandbox\.html public\/ && cp -r /)
 })

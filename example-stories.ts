@@ -60,6 +60,7 @@ export const EXTRA_STEPS: Readonly<Record<string, string>> = {
 export const SUBJECTS: Readonly<Record<string, readonly string[]>> = {
   everything: ['/docs/using-modules/', '/api/core/'],
   'first-chart': ['/docs/first-chart/', '/docs/volume/', '/api/core/', '/api/indicators/volume/'],
+  'csv-candlestick-chart': ['/docs/datafeed/', '/docs/volume/', '/api/core/'],
   indicators: ['/docs/indicators/', '/api/indicators/'],
   'indicator-sets': ['/docs/indicators/', '/api/indicators/sets/'],
   'volume-studies': ['/docs/volume-studies/', '/api/indicators/volume-studies/'],
