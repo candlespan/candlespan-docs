@@ -45,6 +45,8 @@ in their name for a year, and tells search engines which page a Markdown file be
 The sitemap has the date since when the site shows the text of a page. It comes from the commits here
 that changed `library/`, so a build needs the whole history of both repositories.
 
+`indexnow.ts` can tell Bing and others which pages a deploy has changed. Nothing runs it yet.
+
 ## Something is wrong or missing
 
 Tell us at [candlespan/candlespan](https://github.com/candlespan/candlespan/issues), also about

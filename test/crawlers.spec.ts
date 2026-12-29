@@ -1,4 +1,4 @@
-// The files of dist/ as a crawler reads them, and what a phone shows first. The host itself is not here, so its headers are only compared with the files.
+// The files of dist/ as a crawler reads them. The host itself is not here, so its headers are only compared with the files.
 import { existsSync, globSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test } from '@playwright/test'

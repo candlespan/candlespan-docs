@@ -9,6 +9,7 @@ import { withText } from './example-texts.ts'
 import { examplesOf, packagesOf, withExamples } from './examples.ts'
 import { exampleMarkdown, llmsText } from './for-agents.ts'
 import { headersText } from './host-files.ts'
+import { KEY } from './indexnow.ts'
 import { inOrder, withAnchors } from './api-text.ts'
 import { addressOf, bodyOf, withAddresses, withBreaks, withMarkdownLinks, withNamedCode, withPinned, type Source } from './markdown.ts'
 import { wrongSizes } from './packages.ts'
@@ -143,6 +144,7 @@ async function writeRest(): Promise<object> {
   // Without an address the pages say "noindex", and a search engine has to be able to read that.
   write(`${PUBLIC}/robots.txt`, `User-agent: *\nAllow: /\n${ADDRESS && `Sitemap: ${new URL('/sitemap-index.xml', ADDRESS)}\n`}`)
   write(`${PUBLIC}/_headers`, headersText(ADDRESS, OLDER_VERSIONS))
+  write(`${PUBLIC}/${KEY}.txt`, KEY)
   copyFileSync(join(LIBRARY, 'LICENSE'), at(`${PUBLIC}/LICENSE.txt`))
   const own = (path: string) => ({ name: path.split('/').at(-1)!, code: readFileSync(at(path), 'utf8') })
   const examples = examplesOf(LIBRARY, ORDER, read).map(withText)

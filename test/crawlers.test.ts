@@ -4,6 +4,7 @@ import { expect, test } from 'vitest'
 import { isLanguage } from '../api.ts'
 import { historyOf, lastChanges, subjectsOf } from '../changes.ts'
 import { headersText } from '../host-files.ts'
+import { changedIn, KEY, messageOf } from '../indexnow.ts'
 import type { Page } from '../pages.ts'
 
 const page = (path: string, from: string, ...sections: string[]): Page => ({ path, from, title: path, heading: path, description: '', ...(sections.length && { sections }) })
@@ -37,4 +38,13 @@ test('the host keeps hashed files for a year, and names the page of each Markdow
 
 test('only the pages of translations are left out of a search', () => {
   expect(['/api/core/i18n/de/', '/api/scripts/i18n/zh-cn/', '/api/core/i18n/', '/api/core/', '/docs/theme-and-language/'].map(isLanguage)).toEqual([true, true, false, false, false])
+})
+
+test('IndexNow gets the addresses that are new, gone or have another date, and a valid key', () => {
+  const map = (...entries: [string, string?][]) => `<urlset>${entries.map(([path, date]) => `<url><loc>https://us.example${path}</loc>${date ? `<lastmod>${date}</lastmod>` : ''}</url>`).join('')}</urlset>`
+  const before = map(['/'], ['/a/', '1'], ['/b/', '1'], ['/gone/'])
+  const found = changedIn(before, map(['/'], ['/a/', '2'], ['/b/', '1'], ['/new/', '2']))
+  expect(found).toEqual(['/a/', '/new/', '/gone/'].map((path) => `https://us.example${path}`))
+  expect(messageOf('https://us.example', found)).toEqual({ host: 'us.example', key: KEY, urlList: found })
+  expect(KEY).toMatch(/^[a-zA-Z\d-]{8,128}$/)
 })
