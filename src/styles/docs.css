@@ -34,7 +34,15 @@
 .crumb { display: flex; align-items: center; gap: 9px; margin-bottom: 21px; color: var(--fine); font-size: 13px; }
 .crumb a { color: var(--blue); }
 .crumb .icon { width: 13px; height: 13px; }
-.crumb .status { margin-left: auto; }
+.version { display: flex; align-items: center; gap: 5px; margin: -11px -8px -11px auto; padding: 0 8px; min-height: 44px; border-radius: 9px; }
+.version:hover .status { color: inherit; }
+/* Below its button where the browser can do that, and else in the middle as the other menus. */
+@supports (position-area: bottom span-left) {
+  #versions { inset: auto; width: 200px; margin: 0; padding: 9px; border-radius: 14px; position-area: bottom span-left; }
+  #versions::backdrop { display: none; }
+}
+.older { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 21px; padding: 12px 16px; border: 1px solid color-mix(in srgb, var(--ochre) 50%, transparent); border-radius: 14px; background: var(--inset); color: var(--ink); font-size: 14px; }
+.older a { color: var(--blue); text-decoration: underline; text-underline-offset: 0.2em; }
 main h1 { margin: 0 0 16px; font-size: 48px; overflow-wrap: anywhere; }
 .docgrid .lead { margin: 0 0 14px; }
 .content-panel { padding: 0 !important; border: 0 !important; }

@@ -1,11 +1,13 @@
 // The built site in a browser: its chart, what is there without it, and what every page has to keep.
+import { globSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import { join } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
 import type axe from 'axe-core'
-import { ADDRESS, ANALYTICS } from '../release.ts'
+import { ADDRESS, ANALYTICS, OLDER_VERSIONS } from '../release.ts'
 
 const AXE = createRequire(import.meta.url).resolve('axe-core/axe.min.js')
-const PATHS = ['/', '/docs/', '/docs/first-chart/', '/docs/datafeed/', '/docs/packages/', '/docs/frameworks/', '/licence/', '/api/', '/api/core/', '/examples/', '/examples/indicators/', '/not/there/']
+const PATHS = ['/', '/docs/', '/docs/first-chart/', '/docs/datafeed/', '/docs/packages/', '/docs/frameworks/', '/licence/', '/api/', '/api/core/', '/examples/', '/examples/indicators/', '/not/there/', ...OLDER_VERSIONS.flatMap((tag) => ['docs', 'docs/first-chart', 'api/core', 'changelog'].map((path) => `/${tag}/${path}/`))]
 const PHONE = { width: 390, height: 844 }
 
 const frame = (page: Page) => page.locator('[data-demo]')
@@ -225,6 +227,77 @@ test('Google Analytics loads only after a yes, and a no is kept', async ({ page,
   await expect.poll(() => asked.length).toBe(2)
   await expect(question).toBeHidden()
 })
+
+for (const tag of OLDER_VERSIONS) {
+  const number = tag.slice(1)
+
+  test(`${tag} says that it is older, and its notice and its list lead to the same page of another version`, async ({ page }) => {
+    await page.goto(`/${tag}/`)
+    await expect(page).toHaveURL(`/${tag}/docs/`)
+    await page.getByRole('main').getByRole('link', { name: 'React', exact: true }).click()
+    await expect(page).toHaveURL(`/${tag}/docs/react/`)
+    const notice = page.getByRole('note').filter({ hasText: 'older version' })
+    await expect(notice).toContainText(`the documentation of ${number}, an older version`)
+    await notice.getByRole('link', { name: /^This page in / }).click()
+    await expect(page).toHaveURL('/docs/react/')
+    await expect(notice).toHaveCount(0)
+
+    // By key alone, there and back.
+    const button = page.getByRole('button', { name: /^Version / })
+    const list = page.getByRole('navigation', { name: 'Versions' })
+    await button.press('Enter')
+    await expect(list).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(list).toBeHidden()
+    await expect(button).toBeFocused()
+    await button.press('Enter')
+    await list.getByRole('link', { name: number, exact: true }).press('Enter')
+    await expect(page).toHaveURL(`/${tag}/docs/react/`)
+    await expect(button).toHaveText(`Version ${number}`)
+    await button.press('Enter')
+    await expect(list.locator('[aria-current]')).toHaveText(number)
+  })
+
+  test(`the list of versions of ${tag} fits a phone, below its button`, async ({ page }) => {
+    await page.setViewportSize(PHONE)
+    await page.goto(`/${tag}/api/core/`)
+    const button = page.getByRole('button', { name: /^Version / })
+    await button.click()
+    const list = page.getByRole('navigation', { name: 'Versions' })
+    await expect(list).toBeInViewport({ ratio: 1 })
+    for (const each of [button, ...(await list.getByRole('link').all())]) expect((await each.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    await list.getByRole('link', { name: /newest/ }).click()
+    await expect(page).toHaveURL('/api/core/')
+  })
+
+  test(`every page of ${tag} is noindex, has no canonical address, and leads only to its version or outside`, () => {
+    const folder = join(import.meta.dirname, '../dist', tag)
+    const files = globSync('**/*.html', { cwd: folder })
+    expect(files.length).toBeGreaterThan(50)
+    for (const file of files) {
+      const html = readFileSync(join(folder, file), 'utf8')
+      expect(html, file).toMatch(/<meta name="robots" content="noindex"/)
+      if (file === 'index.html') continue // only leads on to its guides
+      expect(html, file).not.toContain('rel="canonical"')
+      const own = html.replace(/<p class="older".*?<\/p>|<nav [^>]*id="versions".*?<\/nav>/gs, '')
+      const others = [...own.matchAll(/\s(?:href|src|srcset)="(\/[^"]*)"/g)].map(([, to]) => to!).filter((to) => !to.startsWith(`/${tag}/`))
+      expect(others, file).toEqual([])
+    }
+  })
+
+  test(`neither the sitemap nor the search of the newest version has ${tag}, and that has a search of its own`, async ({ page, request }) => {
+    if (ADDRESS) expect(await (await request.get('/sitemap-0.xml')).text()).not.toContain(tag)
+    expect((await request.get(`/${tag}/sitemap-index.xml`)).status()).toBe(404)
+    for (const [start, own] of [['/docs/', /^\/(?!v\d)/], [`/${tag}/docs/`, new RegExp(`^/${tag}/`)]] as const) {
+      await page.goto(start)
+      await page.getByRole('button', { name: 'Search docs' }).click()
+      await page.getByPlaceholder('Search docs').first().fill('onReconnect')
+      const found = page.getByRole('dialog').getByRole('link')
+      await expect(found.first()).toBeVisible()
+      for (const each of await found.all()) expect(await each.getAttribute('href')).toMatch(own)
+    }
+  })
+}
 
 for (const path of PATHS) {
   test(`${path} fits a phone, asks nobody else, and has no serious error of accessibility`, async ({ page, baseURL }) => {

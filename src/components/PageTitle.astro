@@ -2,23 +2,32 @@
 import facts from '../facts.json'
 import ChartFrame from './ChartFrame.astro'
 import Icon from './Icon.astro'
-import Status from './Status.astro'
-import type { Page } from '../../pages.ts'
+import Versions from './Versions.astro'
+import { addressIn, type Page } from '../../pages.ts'
 import { isApi } from '../route.ts'
 
 const { entry, hasSidebar } = Astro.locals.starlightRoute
-const path = Astro.url.pathname
+const path = Astro.url.pathname.slice(facts.base.length)
+const newest = facts.versions[0]!
 const group = [...facts.guides, ...facts.api].find(({ pages }) => pages.some((each) => each.path === path))
 const page = group?.pages.find((each) => each.path === path) as Page | undefined
-const [href, start] = isApi(path) ? ['/api/', 'API reference'] : ['/docs/', 'Docs']
+const [href, start] = isApi(Astro.url.pathname) ? [`${facts.base}/api/`, 'API reference'] : [`${facts.base}/docs/`, 'Docs']
 ---
 
+{
+  facts.base && (
+    <p class="older" role="note" data-pagefind-ignore>
+      <span>This is the documentation of {facts.version}, an older version.</span>
+      <a href={addressIn(newest, path)}>{newest.paths.includes(path) ? 'This page' : 'Documentation'} in {newest.version}, the newest</a>
+    </p>
+  )
+}
 {/* The front page and the examples bring a heading of their own. */}
 {
   hasSidebar && (
     <div class="crumb">
       {group && <><a href={href}>{start}</a><Icon name="right" />{group.label}</>}
-      <Status />
+      <Versions path={path} />
     </div>
   )
 }
@@ -26,4 +35,5 @@ const [href, start] = isApi(path) ? ['/api/', 'API reference'] : ['/docs/', 'Doc
 {/* The name of an entry point breaks after a slash. */}
 {/* Sections out of the middle of a document have no first sentence of their own. */}
 {page?.sections && <p class="lead">{page.description}</p>}
-{page?.demo && <ChartFrame demo={page.demo} source="/examples/first-chart/" />}
+{/* The code of this chart fits the newest version only. */}
+{page?.demo && !facts.base && <ChartFrame demo={page.demo} source="/examples/first-chart/" />}

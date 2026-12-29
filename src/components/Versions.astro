@@ -1,0 +1,18 @@
+---
+// The number of this version is a button that opens the list of all, also without JavaScript.
+import { addressIn } from '../../pages.ts'
+import facts from '../facts.json'
+import Icon from './Icon.astro'
+import Status from './Status.astro'
+
+interface Props {
+  /** Of this page, without the base of its version. */
+  path: string
+}
+const { path } = Astro.props
+---
+
+<button class="version" type="button" popovertarget="versions"><span class="sr-only">Version </span><Status /><Icon name="down" /></button>
+<nav class="sheet" id="versions" popover aria-label="Versions" data-pagefind-ignore>
+  {facts.versions.map((each, i) => <a href={addressIn(each, path)} aria-current={each.base === facts.base ? 'true' : undefined}>{each.version}{i === 0 && <small>newest</small>}</a>)}
+</nav>

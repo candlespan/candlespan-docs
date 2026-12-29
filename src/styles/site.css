@@ -45,8 +45,10 @@ body > header { border-bottom: 1px solid var(--line); }
 /* A menu that covers a part of the page. It opens without JavaScript too. */
 .sheet[popover] { width: min(340px, 100% - 32px); margin: auto; padding: 18px; border: 1px solid var(--line); border-radius: 22px; background: var(--inset); color: var(--ink); box-shadow: 0 18px 60px #0004; }
 .sheet::backdrop { background: #090b1166; backdrop-filter: blur(7px); }
-#site-menu a { display: block; padding: 11px; border-radius: 9px; }
-#site-menu [aria-current] { background: var(--selected); color: var(--blue); }
+:is(#site-menu, #versions) a { display: block; padding: 11px; border-radius: 9px; }
+:is(#site-menu, #versions) [aria-current] { background: var(--selected); color: var(--blue); }
+#versions a { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding-block: 0; font: 13px var(--mono); }
+#versions small { color: var(--secondary); font: 13px var(--sans); }
 .site-end { border-top: 1px solid var(--line); }
 .foot { flex-wrap: wrap; gap: 24px; padding: 30px 0 44px; }
 .foot .brand { margin-right: auto; color: var(--ink); font-size: 18px; }
