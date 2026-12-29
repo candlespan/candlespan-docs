@@ -38,3 +38,11 @@ test('search: a plain word leads to its guide first', async ({ page }) => {
   // Two guides have it in their name.
   expect((await search(page, 'volume')).pages.slice(0, 2).sort()).toEqual(['/docs/volume-studies/', '/docs/volume/'])
 })
+
+test('search: the words CSP, SSR and migration lead to the sections about them', async ({ page }) => {
+  expect((await search(page, 'CSP')).pages[0]).toBe('/docs/embedding/')
+  const frameworks = ['/docs/angular/', '/docs/react/', '/docs/svelte/', '/docs/vue/']
+  expect((await search(page, 'SSR')).pages.filter((path) => frameworks.includes(path)).sort()).toEqual(frameworks)
+  // The changelog has the word in its heading.
+  expect((await search(page, 'migration')).pages.slice(0, 2)).toContain('/docs/feed-adapter/')
+})
