@@ -15,6 +15,9 @@ function rowOf(name: string, rows: readonly EntryPoint[]): Pick<EntryPoint, 'abo
 /** A package with one page needs no group in a menu or a list. */
 export const isSingle = ({ pages }: Group) => pages.length === 1
 
+/** The page of a translation, which says only its name and its type. It is for readers of the API, and search engines leave it out. */
+export const isLanguage = (path: string) => /\/i18n\/[^/]+\/$/.test(path)
+
 /** A group for each package, in the order of the README. `reports` are the paths of the reports: 'api/core.md'. */
 export function apiOf(reports: readonly string[], rows: readonly EntryPoint[], read: (path: string) => string): Group[] {
   const names = [...new Set(rows.map(({ name }) => name.split('/')[1]!))]

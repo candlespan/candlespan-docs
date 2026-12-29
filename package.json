@@ -13,6 +13,7 @@
     "pictures": "node pictures.ts"
   },
   "devDependencies": {
+    "@astrojs/sitemap": "3.7.8",
     "@astrojs/starlight": "0.43.4",
     "@playwright/test": "~1.66",
     "@types/node": "^26.6.12",

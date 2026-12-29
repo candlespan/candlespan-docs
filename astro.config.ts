@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import sitemap from '@astrojs/sitemap'
 import starlight from '@astrojs/starlight'
 import { defineConfig } from 'astro/config'
 import { analyticsHead } from './analytics.ts'
-import { isSingle } from './api.ts'
+import { isLanguage, isSingle } from './api.ts'
 import { frameworks } from './frameworks.ts'
 import type { Group } from './pages.ts'
 import { ADDRESS } from './release.ts'
@@ -21,7 +22,7 @@ const ours = (names: readonly string[]) => Object.fromEntries(names.map((name) =
 const VIEWS = [['/', 'index'], ['/examples', 'examples/index'], ['/examples/[name]', 'examples/[name]'], ['/privacy', 'privacy'], ['/404', '404']] as const
 
 export default defineConfig({
-  // With it Starlight writes the canonical address of each page and the sitemap.
+  // With it Starlight writes the canonical address of each page, and there is a sitemap.
   site: (!OLDER && ADDRESS) || undefined,
   base: BASE || '/',
   outDir: `./dist${BASE}`,
@@ -36,6 +37,9 @@ export default defineConfig({
     build: { target: 'es2022' },
   },
   integrations: [
+    sitemap({
+      filter: (address) => !isLanguage(address),
+    }),
     {
       name: 'views',
       hooks: {

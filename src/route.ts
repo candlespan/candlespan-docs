@@ -1,5 +1,6 @@
 // What Starlight gets to know of a page before it draws it.
 import { defineRouteMiddleware } from '@astrojs/starlight/route-data'
+import { isLanguage } from '../api.ts'
 import type { Page } from '../pages.ts'
 import { ADDRESS } from '../release.ts'
 import { structuredData } from '../structured-data.ts'
@@ -28,6 +29,10 @@ export const onRequest = defineRouteMiddleware(({ locals, url }) => {
   if (guide) route.head.push(searchTag('subject', guide.label ?? guide.title))
   // In small letters, or Pagefind takes the parts of ChartOptions for names too.
   if (names.length || codes.length) route.head.push(searchTag('names', [...names, ...new Set(codes)].join(' ').toLowerCase()))
+  // An older version has "noindex" on every page, and no Markdown.
+  if (!facts.base) {
+    if (ADDRESS && isLanguage(url.pathname)) route.head.push({ tag: 'meta', attrs: { name: 'robots', content: 'noindex' } })
+  }
   const data = ADDRESS && !facts.base && structuredData(url.pathname, route.entry.data.title, { ...facts, address: ADDRESS })
   // A "</script>" in a text would end it.
   if (data) route.head.push({ tag: 'script', attrs: { type: 'application/ld+json' }, content: JSON.stringify(data).replaceAll('<', '\\u003c') })
