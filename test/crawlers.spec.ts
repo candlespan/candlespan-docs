@@ -9,12 +9,13 @@ const DIST = join(import.meta.dirname, '../dist')
 const read = (path: string) => readFileSync(join(DIST, path), 'utf8')
 const entries = () => [...read('sitemap-0.xml').matchAll(/<url><loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?/g)].map(([, address, date]) => [address!.replace(ADDRESS, ''), date] as const)
 
-test('the sitemap has each page that a search may show and no other one', () => {
+test('the sitemap has each page that a search may show, no other one, and the date of each guide', () => {
   test.skip(!ADDRESS, 'has no address')
   const pages = globSync('**/index.html', { cwd: DIST }).map((path) => path.replaceAll('\\', '/')).filter((path) => !/^v\d|candlespan-monaco/.test(path))
   const open = pages.filter((path) => !/<meta name="robots" content="noindex"/.test(read(path))).map((path) => `/${path.replace('index.html', '')}`)
   expect(entries().map(([path]) => path).sort()).toEqual(open.sort())
   expect(open.filter((path) => /\/i18n\/.|^\/examples\/.*\/run\//.test(path))).toEqual([])
+  for (const [path, date] of entries()) if (/^\/(docs|api|examples)\/./.test(path) && path !== '/examples/front-page/') expect(Date.parse(date!), path).toBeLessThanOrEqual(Date.now())
 })
 
 test('every page with a Markdown says where it is, and no page is longer than what Googlebot reads', () => {

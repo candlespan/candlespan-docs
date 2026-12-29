@@ -42,6 +42,9 @@ the code of its examples at the tag. `npm run dev` has no older versions.
 `dist/` works at the root of any static host. One that reads `_headers` also keeps files with a hash
 in their name for a year, and tells search engines which page a Markdown file belongs to.
 
+The sitemap has the date since when the site shows the text of a page. It comes from the commits here
+that changed `library/`, so a build needs the whole history of both repositories.
+
 ## Something is wrong or missing
 
 Tell us at [candlespan/candlespan](https://github.com/candlespan/candlespan/issues), also about

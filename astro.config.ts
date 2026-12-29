@@ -5,6 +5,8 @@ import starlight from '@astrojs/starlight'
 import { defineConfig } from 'astro/config'
 import { analyticsHead } from './analytics.ts'
 import { isLanguage, isSingle } from './api.ts'
+import { historyOf, lastChanges, subjectsOf } from './changes.ts'
+import type { Example } from './examples.ts'
 import { frameworks } from './frameworks.ts'
 import type { Group } from './pages.ts'
 import { ADDRESS } from './release.ts'
@@ -13,7 +15,8 @@ import { BASE, LIBRARY, OLDER } from './tree.ts'
 
 const { aliases } = (await import(join(LIBRARY, 'build/packages.ts'))) as typeof import('./library/build/packages.ts')
 // prepare.ts has written it.
-const { version, guides, api } = JSON.parse(readFileSync(join(import.meta.dirname, 'src/facts.json'), 'utf8')) as { version: string; guides: Group[]; api: Group[] }
+const { version, guides, api, examples = [] } = JSON.parse(readFileSync(join(import.meta.dirname, 'src/facts.json'), 'utf8')) as { version: string; guides: Group[]; api: Group[]; examples?: Example[] }
+const changed = OLDER ? {} : lastChanges(subjectsOf([...guides, ...api], examples), historyOf(import.meta.dirname))
 const linksOf = ({ pages }: Group) => pages.map(({ label, title, path }) => ({ label: label ?? title, link: path }))
 // The first group is open, and later that of the page.
 const menuOf = (groups: readonly Group[]) => groups.map((group, i) => ({ label: group.label, items: linksOf(group), collapsed: i > 0 }))
@@ -39,6 +42,7 @@ export default defineConfig({
   integrations: [
     sitemap({
       filter: (address) => !isLanguage(address),
+      serialize: (item) => ({ ...item, lastmod: changed[new URL(item.url).pathname] }),
     }),
     {
       name: 'views',
