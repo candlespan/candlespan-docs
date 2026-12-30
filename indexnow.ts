@@ -1,4 +1,4 @@
-// Tells the search engines of indexnow.org, such as Bing and Yandex, which pages have changed. Google does not take part. Nothing runs this by itself.
+// Tells the search engines of indexnow.org, such as Bing and Yandex, which pages have changed. Google does not take part. The workflow "Deploy" runs both.
 //   node indexnow.ts changed > changed.txt   before a deploy: what the sitemap in dist/ has and that of the live site does not
 //   node indexnow.ts send changed.txt        after it
 import { readFileSync } from 'node:fs'
@@ -8,7 +8,7 @@ import { ADDRESS } from './release.ts'
 /** Everybody can read it at /KEY.txt. It only shows that whoever sends it can put files on the site. */
 export const KEY = '7a62be384c80b603adf77770f3b14adc'
 
-/** The addresses that are new, gone, or have another date. The front page and the lists have no date, so they only count when they are new. */
+/** The addresses that are new, gone, or have another date. The lists have no date, so they only count when they are new. */
 export function changedIn(before: string, after: string): string[] {
   const [old, now] = [before, after].map((text) => new Map([...text.matchAll(/<url><loc>([^<]+)<\/loc>.*?<\/url>/gs)].map(([entry, address]) => [address!, entry])))
   return [...new Set([...now!.keys(), ...old!.keys()])].filter((address) => now!.get(address) !== old!.get(address))

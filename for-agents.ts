@@ -3,8 +3,8 @@ import type { ExampleText } from './example-texts.ts'
 import type { Example } from './examples.ts'
 import type { Group } from './pages.ts'
 
-/** Below its title: its article, what it needs, where each file belongs, and all the code. The names of the blocks of code are for the site only. */
-export function exampleMarkdown({ name, description, files, install }: Pick<Example, 'name' | 'files' | 'install'> & ExampleText, article = ''): string {
+/** Below its title: how it works, its article, what it needs, where each file belongs, and all the code. The names of the blocks of code are for the site only. */
+export function exampleMarkdown({ name, description, files, install, story }: Pick<Example, 'name' | 'files' | 'install' | 'story'> & ExampleText, article = ''): string {
   const paths = files.map((file) => file.name)
   const besides = paths.filter((path) => !path.includes('/'))
   const steps = paths.includes(`${name}/index.html`)
@@ -13,7 +13,7 @@ export function exampleMarkdown({ name, description, files, install }: Pick<Exam
   return `${description}
 
 The prices are made up. For your own, write a [datafeed](/docs/datafeed/index.md). The example runs at [/examples/${name}/](/examples/${name}/).
-${article && `\n${article.trim().replace(/^(```\w+) title="[^"]*"$/gm, '$1')}\n`}
+${story ? `\n## How it works\n\n${story.how}\n` : ''}${article && `\n${article.trim().replace(/^(```\w+) title="[^"]*"$/gm, '$1')}\n`}
 ## Install
 
 \`\`\`sh
@@ -49,7 +49,7 @@ export function llmsText({ address, version, repository, guides, api, examples, 
   const isLanguage = ({ path }: { path: string }) => path.includes('/i18n/')
   return `# Candlespan
 
-> An open-source TypeScript library for live candlestick charts in web apps. It draws with WebGL2, works with any framework or with none, and shows the prices that your datafeed gives it.
+> An open-source JavaScript and TypeScript library for live candlestick charts in web apps. It draws with WebGL2, works in React, Vue, Svelte, Angular, any other framework or a plain web page, and shows the prices that your datafeed gives it.
 
 - Version: ${version}. All packages have the same version, so install and update them together.
 - Install: \`npm install @candlespan/core\`, and the packages of the modules that you use.

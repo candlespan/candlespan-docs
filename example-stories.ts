@@ -49,6 +49,81 @@ export const STORIES: Readonly<Record<string, Story>> = {
     how: '`layoutStore` keeps the layouts in the browser with `localLayouts` and sends each change to `storage`. Without a connection it keeps the changes and tries again. The server answers with one call, `applyLayouts`. Below, the tab `layouts-on-a-server/main.ts` has the two devices, and `layouts-on-a-server/made-up-server.ts` has what your own server does.',
     lines: ['import { layouts, layoutStore }', 'import { localLayouts }', 'const storage = createServer(', ['const store = layoutStore({', '})'], 'await store.ready()', '...(store.last(', 'modules: [indicators('],
   },
+  everything: {
+    try: 'Press the button with the two candles and pick “Line”. The button “Layouts” now says “My layout”, because the change is kept. Reload the page: the line is still there.',
+    how: 'Each control is one module in the list `modules`, and the buttons stand in the order of that list. Import only the modules that you need, and a bundler leaves out the others. `layoutStore` keeps the symbol, the interval and what the modules have on the chart, and `store.last` gives it to the next chart.',
+    lines: ['import { createChart }', 'const store = layoutStore(', '...(store.last(', 'chartType({', 'indicators({', 'layouts({ store', 'more(),'],
+  },
+  'indicator-sets': {
+    try: 'Press “Indicators”, then “Indicator sets”, then “Trend”. Two moving averages and the RSI take the place of the MACD. “Undo” brings the MACD back.',
+    how: '`available` of `indicatorSets` has the sets that you offer to every trader. Each names the ids of indicators and the inputs that differ from the defaults. A set of a trader is saved under the id of that `user`, in the browser or on your server.',
+    lines: ['import { indicatorSets }', ['sets: indicatorSets({', '}),']],
+  },
+  'chart-types': {
+    try: 'Press the button above the chart and pick “Baseline”. It asks for a price. Type 101 and press “Set”: the line has one color above that price and another one below it.',
+    how: '`chartType` adds the button. `available` has the types of the list, and the first one is on the chart until a trader picks another. All types draw the same bars, so your datafeed does not change.',
+    lines: ['import { area,', 'chartType({'],
+  },
+  'price-scale': {
+    try: 'Press “Log” and pick “Linear”. The first years become a flat line at the bottom, because the price has grown more than a hundredfold since. Pick “Logarithmic” again, then press the symbol and pick OIL. Its price was below zero for a week, so the axis becomes linear, and the chart says why.',
+    how: '`priceScale` adds the button. On a logarithmic scale the same percentage has the same height, at 500 and at 50,000. `onChange` of the module tells what a trader has chosen, and `onChange` of the chart what the axis really is, which differs below zero.',
+    lines: ['import { priceScale }', ['priceScale({', '}),'], 'onChange: ({ scale'],
+  },
+  compare: {
+    try: 'Press the plus above the chart, type ZETA and press Enter. A third line is on the chart, and the axis shows percent, so that a symbol at 50 and one at 80,000 can be read together. Drag the chart, and each percentage is counted again from the first bar in view.',
+    how: '`compare` loads the history of each symbol with the datafeed of the chart. `search` fills the list, `initial` is what is there at first, and `max` limits how many subscriptions a trader can open. The pane below is an indicator, `correlation`.',
+    lines: ['import { compare }', 'import { correlation,', ['compare({', '}),'], 'indicators({ available: [correlation('],
+  },
+  dates: {
+    try: 'Press “Show the split”. The chart loads the older days, goes to 31 August 2020 and marks that day. The button in the corner of the plot goes back to the latest bar. The calendar above the chart goes to any other day.',
+    how: '`navigation()` adds the calendar and the way back. `goTo` does the same from your page, for example from a list of events. It resolves to `false` when the prices do not reach back so far, or when the trader has moved the chart in the meantime.',
+    lines: ['import { navigation }', 'navigation(),', ['async function showSplit()', '}']],
+  },
+  'by-code': {
+    try: 'Press “Month”, then “Year”. The text beside the buttons shows the first and the last day in view. Drag the chart, and it follows. “Indicators” opens the list of the chart below a button of the page.',
+    how: 'The buttons belong to the page, and `controls: false` leaves out those of the chart. `view()` gives the range in view: `watch` tells of each change, and `set` moves the chart and loads the older bars that it needs.',
+    lines: ['import { view }', 'indicators({ available', 'picture({ controls', 'view(),', ['modules.view.times.watch(', '})'], 'const isShown ='],
+  },
+  events: {
+    try: 'Press “Buy 5”. An arrow is at the newest bar, as when an order of yours is filled. Then press “Events”: the list has all trades, dividends, earnings and ratings in view, those to come, and a switch for each kind.',
+    how: 'Your `source` answers `getEvents` for a range of time and tells of new ones with `watch`. The chart places each at its bar, and puts those that would cover each other into one mark with a number. `rating` is a kind that this page adds with a label and a letter of its own.',
+    lines: ['import { events }', 'const source =', ['events({', '}),']],
+  },
+  alerts: {
+    try: 'Point at a price near the newest one and press the plus at the axis (on a phone, press and hold at that price), then “Add alert at” that price, then “Save”. A line with a bell is at the price. When the simulated price gets there, the chart tells you and the line leaves.',
+    how: '`alerts` draws the lines and has the form and the list. `source` says where the alerts are and who watches the prices. `localAlerts` keeps them in this browser and works only while the page is open. With a `source` of your own, your server watches.',
+    lines: ['import { alerts }', 'import { localAlerts }', 'alerts({ source'],
+  },
+  'market-info': {
+    try: 'Press “Halt trading”. The panel and the line below the name of the symbol say that trading is halted and why. Close the panel and press the button again: the line above the candles changes too.',
+    how: '`marketInfo` shows what your `source` says about the symbol: its hours, its status and rows of your own. The chart counts the time until the next change itself. `pinned` is a text that stays in sight at the end of the panel.',
+    lines: ['import { marketInfo }', ['marketInfo({', '}),'], 'chart.modules.marketInfo?.open()'],
+  },
+  settings: {
+    try: 'Switch “Grid” off and reload the page. The grid is still off. “Default” beside a setting brings back the first value.',
+    how: '`chartSettings()` makes the form from what the chart and its modules say can be set, so a module of your own, here `roundLevels`, has its part in it. `localSaved` keeps the values, and what is in `fixed` cannot be changed by a trader.',
+    lines: ['import { chartSettings }', 'import { localSaved }', 'const mine = localSaved(', 'roundLevels(),', 'chartSettings(),', 'saved: mine.saved,', 'onSave: mine.save,', 'fixed: ['],
+  },
+  'your-controls': {
+    try: 'Press “Deposit”. A form of the page opens in a dialog of the chart, and Escape closes it. “News of today” shuts and opens the panel beside the candles.',
+    how: '`customButton`, `customPanel` and `customDialog` are one module each. The chart gives your function an empty element, and you fill it with plain DOM or with a component of your framework. The function that you return ends it when the panel closes.',
+    lines: ['import { customButton }', 'import { customDialog }', 'import { customPanel', ['const news: Content =', '})'], '}', 'customButton({', 'customPanel({', 'customDialog({'],
+  },
+  'context-menu': {
+    try: 'Right-click the chart, or press and hold with a finger, and pick “Add alert at this price”. The text of the page has the symbol and the price. Then right-click the name of an indicator or the price axis: each has actions of its own.',
+    how: '`contextMenu()` asks the other modules what they offer at that place, so a module that you leave out has no items. `customMenuItem` adds one of yours, and its `onPress` gets the price at the pointer.',
+    lines: ['import { contextMenu,', 'contextMenu(),', ['customMenuItem({', '}),']],
+  },
+  'look-and-language': {
+    try: 'Press “Another look” several times: it goes through a light look, green and red candles, colors of the page, and back to the dark one. Then press “日本語”. The words and the dates of the chart are Japanese, and the chart keeps its place.',
+    how: 'A look and a language are modules too. `chart.update` with a new list changes only those that differ, so the indicators stay. Each language is a file of its own, and the `import()` loads it when somebody picks it.',
+    lines: ['import { language,', 'import { dark,', 'theme({ ...dark,', 'const modules = ()', ['function show(', '}']],
+  },
+  'script-editor': {
+    try: 'Press “Add to chart”. The script beside the chart draws two moving averages. Change the number after `default` in the line of `fast` and press “Save”, or reload the page: the script is still there.',
+    how: '`scripts` runs the code of a trader in the file `sandbox.html`, apart from your page. `scriptEditor` is the editor, and `traderScripts` in the list of the indicators puts the scripts below yours. `localScripts` keeps them in this browser.',
+    lines: ['import { scripts }', 'import { scriptEditor }', ['const traderScripts = scripts({', '})'], 'const editor = scriptEditor(', 'indicators({ available: [sma, traderScripts] })', 'editor,'],
+  },
 }
 
 /** What an example needs from the packages besides its imports, as a command. */
