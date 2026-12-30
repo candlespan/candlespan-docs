@@ -10,7 +10,7 @@ import facts from '../facts.json'
 import '../styles/landing.css'
 
 // The name of the site stands first here, and last on all other pages.
-const TITLE = 'Candlespan · Open-source WebGL candlestick chart library'
+const TITLE = 'Candlespan · Open source stock and trading chart library'
 const PARTS = [
   {
     ...{ example: 'indicators', title: 'Indicators', text: 'Overlay moving averages or add an RSI pane.' },
@@ -34,7 +34,7 @@ const PARTS = [
 <StarlightPage
   frontmatter={{
     title: 'Candlespan',
-    description: 'Open source JavaScript and TypeScript library for live candlestick charts in React, Vue, Svelte, Angular or plain HTML. Indicators, drawing tools, alerts.',
+    description: 'Open source stock and candlestick charts for React, Vue, Svelte, Angular or plain JavaScript. Indicators, drawing tools, alerts, and no logo on your chart.',
     template: 'splash',
     head: [
       { tag: 'title', content: TITLE },
@@ -51,10 +51,10 @@ const PARTS = [
           <a href="/licence/">Apache-2.0</a>
           <a href="/docs/packages/">{facts.coreSize} kB core (gzip)</a>
         </p>
-        <h1 id="_top">Candlestick charts <br /><em>for your data.</em></h1>
+        <h1 id="_top">Trading charts <br /><em>for your data.</em></h1>
       </div>
       <div class="pitch">
-        <p>Candlespan is an open source JavaScript and TypeScript library for live financial charts, drawn with WebGL2. It works in React, Vue, Svelte, Angular or a plain web page. You supply the prices.</p>
+        <p>Candlespan is an open source JavaScript and TypeScript library for stock and candlestick charts, with indicators, drawing tools, alerts and saved layouts. It works in React, Vue, Svelte, Angular or a plain web page. You supply the prices, and your chart shows no logo of ours.</p>
         {facts.released && <Install />}
         <div class="actions">
           <a class="pill main" href="/docs/first-chart/">Build a chart <Icon name="next" /></a>
@@ -106,11 +106,12 @@ const PARTS = [
         <a class="forward" href={facts.repository}>Star on GitHub <Icon name="open" /></a>
       </div>
       <dl class="facts">
+        <div><dt>TradingView</dt><dd><a href="/docs/alternatives/">Compare Candlespan</a> with its charting libraries, or <a href="/docs/feed-adapter/">keep your datafeed</a> and change the chart.</dd></div>
         <div><dt>Packages</dt><dd>The core has no runtime dependencies. Choose from <a href="/docs/packages/">{facts.api.length - 1} optional packages</a>.</dd></div>
         <div><dt>Performance</dt><dd>{facts.speed.chromium} fps in Chromium and {facts.speed.firefox} fps in Firefox. <a href="/docs/performance/">We tested</a> with {facts.speed.bars} bars loaded, volume and four indicators.</dd></div>
-        <div><dt>Data</dt><dd>When your feed reports a disconnect, the chart marks prices “Not live” and <a href="/docs/datafeed/">requests missing bars</a> on reconnect.</dd></div>
+        <div><dt>Data</dt><dd>When your feed reports a disconnect, the chart marks prices “Not live” and <a href="/docs/datafeed/">requests missing bars</a> on reconnect. <a href="/examples/websocket-reconnect/">Cut the connection and see</a>.</dd></div>
         <div><dt>Appearance</dt><dd>Use your own colors and fonts. Choose from <a href="/docs/theme-and-language/">{facts.languages} languages</a> or add your own.</dd></div>
-        <div><dt>Browsers</dt><dd>WebGL2 is required. <a href="/docs/browsers/">Check browser versions</a></dd></div>
+        <div><dt>Browsers</dt><dd>The chart is drawn with WebGL2, which is required. <a href="/docs/browsers/">Check browser versions</a></dd></div>
         <div><dt>Release</dt><dd>{!facts.released && 'Unpublished. '}0.1.x adds features and fixes bugs. Version 0.2 may change names and options. <a href="/changelog/">Changelog</a></dd></div>
         <div>
           <dt>Maintenance</dt>

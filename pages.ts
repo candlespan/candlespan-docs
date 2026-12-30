@@ -65,7 +65,7 @@ const GROUPS: readonly { readonly label: string; readonly pages: readonly Entry[
     pages: [
       readme('frameworks', 'With or without a framework', 'Candlestick charts for JavaScript frameworks', 'The chart works with any framework or with none. Find the install command and a short example for React, Vue, Svelte and Angular.', ['React', 'Vue', 'Svelte', 'Angular', 'Other frameworks']),
       guide('javascript', 'JavaScript candlestick chart in one HTML file', 'Build a live candlestick chart in plain JavaScript, without a framework or a build step. Copy a complete HTML page, then show your own OHLC bars.'),
-      { ...guide('react', 'React candlestick chart with TypeScript', 'Build a live candlestick chart in React 18 or 19. Copy a complete App.tsx and learn how to use props, refs, themes and Next.js.'), demo: 'react' },
+      { ...guide('react', 'React stock chart library with candlesticks', 'Build a live candlestick chart in React 18 or 19. Copy a complete App.tsx and learn how to use props, refs, themes and Next.js.'), demo: 'react' },
       { ...guide('vue', 'Vue 3 candlestick chart with TypeScript', 'Create a live candlestick chart in Vue 3.5 or newer with useChart. Includes a complete App.vue, volume, saved settings and Nuxt.'), demo: 'vue' },
       { ...guide('svelte', 'Svelte 5 candlestick chart', 'Create a live candlestick chart with an attachment for Svelte 5.32 or newer. Copy App.svelte, add volume, save settings and use SvelteKit.'), demo: 'svelte' },
       { ...guide('angular', 'Angular candlestick chart component', 'Embed a live candlestick chart in Angular 20, 21 or 22. Includes a complete component, chart options, zone.js and server rendering.'), demo: 'angular' },
@@ -141,7 +141,7 @@ const GROUPS: readonly { readonly label: string; readonly pages: readonly Entry[
   {
     label: 'Check the fit',
     pages: [
-      guide('alternatives', 'Candlespan vs TradingView Lightweight Charts', 'An open source alternative to Lightweight Charts and Advanced Charts: licenses, sizes, indicators and drawing tools side by side, and which one fits.', 'Alternatives'),
+      guide('alternatives', 'TradingView charting library alternatives', 'An open source alternative to Advanced Charts and Lightweight Charts: licenses, sizes, indicators and drawing tools side by side, and which one fits.', 'Alternatives'),
       readme('packages', 'Packages', 'Chart packages and their bundle sizes', 'What each package of Candlespan has, what a page imports from it, and how many kB that adds, minified and gzipped.'),
       readme('browsers', 'Browsers', 'Browser support and WebGL2', 'The oldest versions of Chrome, Edge, Firefox and Safari that have what the chart needs. WebGL2 is required.'),
       guide('performance', 'WebGL chart performance with 100,000 bars', 'See measured frame times for candlestick charts, indicators, live updates and multiple charts in Chromium and Firefox, including test conditions.'),
