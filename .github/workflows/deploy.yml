@@ -1,10 +1,14 @@
-# Puts the site on candlespan.com, by hand: Actions, Deploy, "Run workflow". Only the maintainer can.
+# Puts the site on candlespan.com when release.ts has changed on main, as with a new version of the library, or by hand:
+# Actions, Deploy, "Run workflow". Only the maintainer can.
 # It runs all of CI first, and what the browsers have tested is what goes online.
-# The lock is the environment "cloudflare", which has the token: it takes main only, and waits for the maintainer to approve.
+# The lock is the environment "cloudflare", which has the token: it takes main only, and nothing gets there without a pull request.
 # The "if" below only stops the run of anybody else early.
 name: Deploy
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [release.ts]
 
 permissions:
   contents: read
@@ -15,7 +19,7 @@ concurrency:
 
 jobs:
   checks:
-    if: github.triggering_actor == 'drax98' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.triggering_actor == 'drax98')
     uses: ./.github/workflows/ci.yml
 
   deploy:
