@@ -19,6 +19,10 @@ import { ANALYTICS } from '../../release.ts'
 
   const box = document.querySelector<HTMLElement>('#consent')
   if (box) {
+    // Not as a yes is taken back: Google's script writes a cookie once more as its page ends. Here it does not run.
+    if (window.counting !== 'yes') {
+      for (const name of document.cookie.split('; ').map((each) => each.split('=')[0]!)) if (/^_ga/.test(name)) document.cookie = `${name}=; Max-Age=0; path=/; domain=${location.hostname.replace(/^www\./, '')}`
+    }
     box.hidden = window.counting !== undefined
     document.querySelector('#cookies')?.addEventListener('click', () => {
       box.hidden = false
@@ -33,10 +37,7 @@ import { ANALYTICS } from '../../release.ts'
         } catch {}
         box.hidden = true
         if (button.value === 'yes' && before !== 'yes') window.startCounting!()
-        if (button.value === 'no' && before === 'yes') {
-          for (const name of document.cookie.split('; ').map((each) => each.split('=')[0]!)) if (/^_ga/.test(name)) document.cookie = `${name}=; Max-Age=0; path=/; domain=${location.hostname.replace(/^www\./, '')}`
-          location.reload() // the only way to stop a script that runs
-        }
+        if (button.value === 'no' && before === 'yes') location.reload() // the only way to stop a script that runs
       })
     }
   }

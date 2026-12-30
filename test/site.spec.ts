@@ -370,8 +370,8 @@ test('nothing comes from Google before a yes, and a no is kept', async ({ page }
   await expect(question).toBeHidden()
   expect(await calls()).toEqual(started)
   await expect.poll(() => loaded).toBe(2)
-  // Taken back: its cookies go, and it does not start any more.
-  await page.evaluate(() => void (document.cookie = `_ga_TEST=1; path=/; domain=${location.hostname}`))
+  // Taken back: its cookies go, also the one that Google's script writes as its page ends, and it does not start any more.
+  await page.evaluate(() => addEventListener('pagehide', () => void (document.cookie = `_ga_TEST=1; path=/; domain=${location.hostname}`)))
   await page.getByRole('button', { name: 'Cookies' }).click()
   await expect(question.getByRole('button', { name: 'No' })).toBeFocused()
   await Promise.all([page.waitForEvent('load'), question.getByRole('button', { name: 'No' }).click()])
