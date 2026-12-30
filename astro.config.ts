@@ -5,6 +5,7 @@ import starlight from '@astrojs/starlight'
 import { defineConfig } from 'astro/config'
 import { analyticsHead } from './analytics.ts'
 import { isLanguage, isSingle } from './api.ts'
+import { verificationTag } from './ask.ts'
 import { historyOf, lastChanges, subjectsOf } from './changes.ts'
 import type { Example } from './examples.ts'
 import { frameworks } from './frameworks.ts'
@@ -58,7 +59,7 @@ export default defineConfig({
       titleDelimiter: '·',
       favicon: '/favicon.svg',
       disable404Route: true, // src/views/404.astro
-      head: [...analyticsHead(), ...(OLDER ? [] : iconTags), ...(ADDRESS && !OLDER ? pictureTags(ADDRESS) : [{ tag: 'meta' as const, attrs: { name: 'robots', content: 'noindex' } }])],
+      head: [verificationTag, ...analyticsHead(), ...(OLDER ? [] : iconTags), ...(ADDRESS && !OLDER ? pictureTags(ADDRESS) : [{ tag: 'meta' as const, attrs: { name: 'robots', content: 'noindex' } }])],
       customCss: ['./src/styles/site.css', './src/styles/docs.css', './src/styles/starlight.css'],
       components: ours(['Header', 'PageFrame', 'TwoColumnContent', 'PageTitle', 'PageSidebar', 'Footer']),
       routeMiddleware: './src/route.ts',

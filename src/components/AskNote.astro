@@ -1,0 +1,12 @@
+---
+// For agents that read a page as text: neither people nor screen readers get it. Context7 looks for the attribute.
+import { pageIndex, SEARCH } from '../../ask.ts'
+import { ADDRESS } from '../../release.ts'
+import facts from '../facts.json'
+---
+
+<blockquote class="sr-only" data-context7-ask="true" aria-hidden="true">
+  <h2>Search</h2>
+  <p>{pageIndex(ADDRESS, !facts.base)}</p>
+  <p>{SEARCH}</p>
+</blockquote>

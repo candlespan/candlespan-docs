@@ -2,6 +2,7 @@
 import { ANALYTICS, NPM } from '../../release.ts'
 import facts from '../facts.json'
 import { isApi } from '../route.ts'
+import AskNote from './AskNote.astro'
 import Brand from './Brand.astro'
 import Consent from './Consent.astro'
 import Icon from './Icon.astro'
@@ -10,6 +11,7 @@ const { hasSidebar } = Astro.locals.starlightRoute
 const menu = isApi(Astro.url.pathname) ? 'Packages' : 'Guides'
 ---
 
+<AskNote />
 <header><slot name="header" /></header>
 {
   hasSidebar ? (

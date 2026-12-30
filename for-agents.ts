@@ -1,4 +1,5 @@
 // Texts for coding agents: /llms.txt, and the page of an example as Markdown. Pure functions: what they say comes in through parameters.
+import { SEARCH } from './ask.ts'
 import type { ExampleText } from './example-texts.ts'
 import type { Example } from './examples.ts'
 import type { Group } from './pages.ts'
@@ -65,6 +66,10 @@ Limits:
 - The library has no prices. You write a datafeed of three functions.
 - The element of the chart needs a height, and the times of bars are in milliseconds UTC.
 - Scripts of traders are experimental, and nobody outside of the project has audited their sandbox. The API for modules of your own is experimental too.
+
+## Search
+
+${SEARCH}
 
 ${[
   ...guides.map(({ label, pages }) => section(label, pages)),

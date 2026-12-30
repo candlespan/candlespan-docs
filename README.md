@@ -8,6 +8,7 @@ pinned here is the version that the site shows. Guides, API and examples come fr
 change their text in the library. `pages.ts` lists the pages with their headings and
 descriptions, `example-texts.ts` has those of the examples, and `example-stories.ts` what the page
 of an example says besides its code. `api-links.ts` lists the guides that explain a name of the API. `/llms.txt` is made of the first two.
+`ask.ts` has what the pages tell AI agents about the search that Context7 runs for the site.
 
 ```sh
 git submodule update --init
