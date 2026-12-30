@@ -141,6 +141,7 @@ const GROUPS: readonly { readonly label: string; readonly pages: readonly Entry[
   {
     label: 'Check the fit',
     pages: [
+      guide('alternatives', 'Candlespan vs TradingView Lightweight Charts', 'An open source alternative to Lightweight Charts and Advanced Charts: licenses, sizes, indicators and drawing tools side by side, and which one fits.', 'Alternatives'),
       readme('packages', 'Packages', 'Chart packages and their bundle sizes', 'What each package of Candlespan has, what a page imports from it, and how many kB that adds, minified and gzipped.'),
       readme('browsers', 'Browsers', 'Browser support and WebGL2', 'The oldest versions of Chrome, Edge, Firefox and Safari that have what the chart needs. WebGL2 is required.'),
       guide('performance', 'WebGL chart performance with 100,000 bars', 'See measured frame times for candlestick charts, indicators, live updates and multiple charts in Chromium and Firefox, including test conditions.'),

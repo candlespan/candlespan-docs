@@ -44,8 +44,13 @@ test('an excerpt has the lines as they are, and says where some are left out', (
   expect(() => excerptOf(CODE, ['two', 'one'])).toThrow('no line that begins with "one"')
 })
 
+test('no excerpt of an example ends in the middle of a call or a list', () => {
+  for (const { name, story } of examples) expect(story?.code.match(/.*[([{]$(?=\n *\/\/ …|(?![^]))/gm) ?? [], name).toEqual([])
+})
+
 test('a guide and a page of the API lead to the examples that show them', () => {
-  const page = () => '<title>Lines</title>\n<meta name="description" content="Some">'
+  // As a formatter breaks a long one.
+  const page = () => '<title>Lines</title>\n<meta\n  name="description"\n  content="Some"\n/>'
   expect(withExamples('Text\n', '/docs/drawings/', page)).toBe('Text\n\n## Running examples\n\n- [Lines](/examples/drawings/)\n')
   expect(withExamples('Guide: [D](/docs/d/)\n\nText\n', '/api/drawings/', page)).toBe('Guide: [D](/docs/d/) · Examples: [Lines](/examples/drawings/)\n\nText\n')
   expect(withExamples('Text\n', '/docs/more/', page)).toBe('Text\n')

@@ -17,12 +17,12 @@ export const STORIES: Readonly<Record<string, Story>> = {
   drawings: {
     try: 'Pick the trend line in the bar on the left (on a phone, press the pencil), then press two places on the chart. The panel shows the day and the price of both ends. Press “Reload the page”: your line is there again, with the same numbers.',
     how: '`localSaved` keeps the drawings in the localStorage of this browser. The chart starts with `saved` and gives each change to `onSave`. These lines are all that saving needs.',
-    lines: ['import { localSaved }', 'const { saved,', '...(last ??', 'saved,', 'onSave: save,', 'onChange: moved,', 'modules: [drawings('],
+    lines: ['import { localSaved }', 'const { saved,', '...(last ??', 'saved,', 'onSave: save,', 'onChange: moved,', ['modules: [', '}),'], '],'],
   },
   indicators: {
     try: 'Press “Indicators” above the chart, type RSI and press Enter. The RSI is on the chart, in a pane of its own.',
     how: '`available` is what a trader finds in the list: here all built-in indicators and two that the example defines itself. `initial` is what is on the chart at first, and `add` does from your code what the list does.',
-    lines: ['import { builtIn, indicators }', 'available: [', 'initial: [', 'chart.modules.indicators?.add('],
+    lines: ['import { builtIn, indicators }', 'available: [', ['initial: [', '],'], 'chart.modules.indicators?.add('],
   },
   'several-charts': {
     try: 'Point at a candle in one chart. The others show the same time, each with its own bar. Then press “ZETA” at the top, and all charts have the new symbol. A phone shows one chart at a time.',
@@ -47,7 +47,7 @@ export const STORIES: Readonly<Record<string, Story>> = {
   'layouts-on-a-server': {
     try: 'Each chart is a device of the same trader. Put the SMA on the first chart: that makes “My layout”, and the second chart gets it. Untick “Connected to the server”. On the first chart press “Layouts”, then “Rename”, call the layout “Morning”, and add the RSI. The second chart stays as it is. Tick the box again: after some seconds it has the new name and the RSI.',
     how: '`layoutStore` keeps the layouts in the browser with `localLayouts` and sends each change to `storage`. Without a connection it keeps the changes and tries again. The server answers with one call, `applyLayouts`. Below, the tab `layouts-on-a-server/main.ts` has the two devices, and `layouts-on-a-server/made-up-server.ts` has what your own server does.',
-    lines: ['import { layouts, layoutStore }', 'import { localLayouts }', 'const storage = createServer(', ['const store = layoutStore({', '})'], 'await store.ready()', '...(store.last(', 'modules: [indicators('],
+    lines: ['import { layouts, layoutStore }', 'import { localLayouts }', 'const storage = createServer(', ['const store = layoutStore({', '})'], 'await store.ready()', '...(store.last(', ['modules: [', '],']],
   },
   everything: {
     try: 'Press the button with the two candles and pick “Line”. The button “Layouts” now says “My layout”, because the change is kept. Reload the page: the line is still there.',
@@ -107,7 +107,7 @@ export const STORIES: Readonly<Record<string, Story>> = {
   'your-controls': {
     try: 'Press “Deposit”. A form of the page opens in a dialog of the chart, and Escape closes it. “News of today” shuts and opens the panel beside the candles.',
     how: '`customButton`, `customPanel` and `customDialog` are one module each. The chart gives your function an empty element, and you fill it with plain DOM or with a component of your framework. The function that you return ends it when the panel closes.',
-    lines: ['import { customButton }', 'import { customDialog }', 'import { customPanel', ['const news: Content =', '})'], '}', 'customButton({', 'customPanel({', 'customDialog({'],
+    lines: ['import { customButton }', 'import { customDialog }', 'import { customPanel', ['const news: Content =', '})'], '}', ['customButton({', '}),'], 'customPanel({', ['customDialog({', '}),']],
   },
   'context-menu': {
     try: 'Right-click the chart, or press and hold with a finger, and pick “Add alert at this price”. The text of the page has the symbol and the price. Then right-click the name of an indicator or the price axis: each has actions of its own.',

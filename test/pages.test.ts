@@ -45,6 +45,8 @@ test('every page can be made from the documents of today, and every link of them
   // The first package of the README, and each entry point of its table, has a page.
   expect(api[0]!.label).toBe('core')
   expect(entries.filter(({ name }) => !all.some(({ title }) => title === name))).toEqual([])
+  // The columns of a table can be filled up with spaces.
+  expect(entries.filter(({ about }) => about !== about.trim())).toEqual([])
   expect(speedOf(real.read('docs/performance.md')).chromium).toMatch(/^\d+/)
 })
 
