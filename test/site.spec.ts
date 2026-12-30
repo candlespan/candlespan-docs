@@ -423,7 +423,8 @@ for (const tag of OLDER_VERSIONS) {
     await button.click()
     const list = page.getByRole('navigation', { name: 'Versions' })
     await expect(list).toBeInViewport({ ratio: 1 })
-    for (const each of [button, ...(await list.getByRole('link').all())]) expect((await each.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    // Firefox gives 43.99997 for 44 at some places of the page.
+    for (const each of [button, ...(await list.getByRole('link').all())]) expect(Number((await each.boundingBox())!.height.toFixed(2))).toBeGreaterThanOrEqual(44)
     await list.getByRole('link', { name: /newest/ }).click()
     await expect(page).toHaveURL('/api/core/')
   })
