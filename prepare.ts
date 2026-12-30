@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path'
 import { promisify } from 'node:util'
 import { isSingle, languageCount } from './api.ts'
 import { EXPLAINED, withApiLinks } from './api-links.ts'
+import { pageIndex, SEARCH } from './ask.ts'
 import { withText } from './example-texts.ts'
 import { examplesOf, packagesOf, withExamples } from './examples.ts'
 import { exampleMarkdown, llmsText } from './for-agents.ts'
@@ -77,7 +78,7 @@ function markdownOf(page: Page): string {
 function writeMarkdown(path: string, title: string, text: string): void {
   if (OLDER) return
   const older = versions.filter(({ base, paths }) => base && paths.includes(path)).map(({ version, base }) => `[${version}](${base}${path})`)
-  write(`${PUBLIC}${path}index.md`, `# ${title}\n\nCandlespan ${version}${older.length ? `. This page in an older version: ${older.join(', ')}` : ''}\n\n${withMarkdownLinks(text, documents, ADDRESS)}`)
+  write(`${PUBLIC}${path}index.md`, `## Search\n\n${pageIndex(ADDRESS)}\n\n${SEARCH}\n\n# ${title}\n\nCandlespan ${version}${older.length ? `. This page in an older version: ${older.join(', ')}` : ''}\n\n${withMarkdownLinks(text, documents, ADDRESS)}`)
 }
 
 /** A search shows about 160 characters, and the README says more of some entry points: only the sentences that fit. */

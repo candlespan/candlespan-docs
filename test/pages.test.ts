@@ -8,6 +8,7 @@ import { apiOf, languageCount } from '../api.ts'
 import { lostAnchors, wrongLinks } from '../check.ts'
 import { rowBelow, withApiLinks } from '../api-links.ts'
 import { inOrder, withAnchors } from '../api-text.ts'
+import { SEARCH } from '../ask.ts'
 import { addressOf, bodyOf, withAddresses, withBreaks, withMarkdownLinks, withNamedCode, withPinned, type Source } from '../markdown.ts'
 import { withText } from '../example-texts.ts'
 import { examplesOf, packagesOf } from '../examples.ts'
@@ -103,6 +104,7 @@ test('llms.txt has the version, and whole addresses of the Markdown of every gui
   expect(text).toMatch(/^# Candlespan\n\n> /)
   expect(text).toContain('- Version: 0.1.1.')
   expect(text).toContain('`export interface Datafeed`')
+  expect(text).toContain(`\n\n## Search\n\n${SEARCH}\n\n## Start\n`)
   expect(text).toContain('## Start\n\n- [Connect prices](https://us.example/docs/feed/index.md): Live.\n')
   expect(text).toContain('## Examples\n\n- [Draw](https://us.example/examples/drawings/index.md): Lines.\n')
   expect(text.slice(text.indexOf('## API'), text.indexOf('## Optional'))).toContain('/api/core/index.md')

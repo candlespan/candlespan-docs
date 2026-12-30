@@ -2,6 +2,7 @@
 import { existsSync, globSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
+import { ENDPOINT, pageIndex, SEARCH } from '../ask.ts'
 import { ADDRESS, OLDER_VERSIONS } from '../release.ts'
 import { hashedFolders } from '../host-files.ts'
 
@@ -27,6 +28,22 @@ test('every page with a Markdown says where it is, and no page is longer than wh
     const isThere = existsSync(join(DIST, `${path.slice(1)}index.md`))
     expect(read(file).includes(`<link rel="alternate" type="text/markdown" href="${path}index.md"`), path).toBe(isThere)
   }
+})
+
+test('every page and its Markdown tell an agent about the search, and only the newest version speaks of Markdown', () => {
+  test.skip(!ADDRESS, 'has no address')
+  const escaped = SEARCH.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+  // An example that runs in a frame is no page of the site, and the root of an older version only leads on.
+  const pages = globSync('**/*.html', { cwd: DIST }).map((path) => path.replaceAll('\\', '/')).filter((path) => !/\/run\/|script-editor\/(sandbox|candlespan-monaco)|^v[\d.]+\/index\.html$/.test(path))
+  expect(pages.length).toBeGreaterThan(300)
+  for (const path of pages) {
+    const html = read(path)
+    expect(html, path).toContain(`<meta name="context7-site-verification" content="${new URL(ENDPOINT).searchParams.get('siteKey')}"`)
+    const note = /<blockquote [^>]*data-context7-ask="true"[^>]*>.*?<\/blockquote>/s.exec(html)?.[0]
+    expect(note, path).toContain(`<p>${pageIndex(ADDRESS, !/^v\d/.test(path))}</p>`)
+    expect(note, path).toContain(`<p>${escaped}</p>`)
+  }
+  for (const path of globSync('**/index.md', { cwd: DIST })) expect(read(path), path).toMatch(/^## Search\n\nPage index: [^]*?\n\n# /)
 })
 
 test('what the host keeps for a year has a hash in its name', () => {
