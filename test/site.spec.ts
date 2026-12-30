@@ -347,25 +347,29 @@ test('llms.txt leads to Markdown that is there, and each example has its files i
   for (const part of ['# Sync crosshairs across candlestick charts', 'npm install @candlespan/core ', '- `several-charts/main.ts`', '- `made-up-market.ts`', 'export function createMarket']) expect(example).toContain(part)
 })
 
-test('Google Analytics starts only after a yes, and a no is kept', async ({ page }) => {
+test('nothing comes from Google before a yes, and a no is kept', async ({ page }) => {
   test.skip(!CONTAINER, 'has no ID yet')
+  let loaded = 0
+  page.on('request', (request) => request.url() === CONTAINER && loaded++)
   // What Google's script would find: 'js' starts it.
   const calls = () => page.evaluate(() => (window as unknown as { dataLayer: IArguments[] }).dataLayer.map((each) => [each[0], each[1], each[2]?.analytics_storage].filter((part) => typeof part === 'string').join(' ')))
   const [idle, started] = [['consent default denied'], ['consent default denied', 'consent update granted', 'js']]
   await page.goto('/docs/')
-  await expect(page.locator(`head script[src="${CONTAINER}"]`)).toHaveCount(1)
   expect(await calls()).toEqual(idle)
   const question = page.getByRole('region', { name: 'May we count your visit?' })
   await question.getByRole('button', { name: 'No' }).click()
   await page.reload()
   await expect(question).toBeHidden()
   expect(await calls()).toEqual(idle)
+  expect(loaded).toBe(0)
   await page.getByRole('button', { name: 'Cookies' }).click()
   await question.getByRole('button', { name: 'Yes' }).click()
   expect(await calls()).toEqual(started)
+  await expect.poll(() => loaded).toBe(1)
   await page.goto('/')
   await expect(question).toBeHidden()
   expect(await calls()).toEqual(started)
+  await expect.poll(() => loaded).toBe(2)
   // Taken back: its cookies go, and it does not start any more.
   await page.evaluate(() => void (document.cookie = `_ga_TEST=1; path=/; domain=${location.hostname}`))
   await page.getByRole('button', { name: 'Cookies' }).click()
@@ -379,6 +383,7 @@ test('Google Analytics starts only after a yes, and a no is kept', async ({ page
   await page.reload()
   await expect(question).toBeVisible()
   expect(await calls()).toEqual(idle)
+  expect(loaded).toBe(2)
 })
 
 for (const tag of OLDER_VERSIONS) {
@@ -455,7 +460,7 @@ for (const tag of OLDER_VERSIONS) {
 for (const path of PATHS) {
   test(`${path} fits a phone, asks nobody else, and has no serious error of accessibility`, async ({ page, baseURL }) => {
     const others: string[] = []
-    page.on('request', (request) => !request.url().startsWith(baseURL!) && !/^(data|blob):/.test(request.url()) && request.url() !== CONTAINER && others.push(request.url()))
+    page.on('request', (request) => !request.url().startsWith(baseURL!) && !/^(data|blob):/.test(request.url()) && others.push(request.url()))
     // Check the compact chart controls with axe at their actual phone size.
     if (path === '/') await page.setViewportSize(PHONE)
     await page.goto(path)
