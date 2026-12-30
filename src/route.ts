@@ -25,7 +25,7 @@ export const onRequest = defineRouteMiddleware(({ locals, url }) => {
   for (const name of names) route.toc?.items.push({ depth: 2, slug: name, text: name, children: [] })
   // A guide is found by its name in the menu, and by the codes that a table of it explains, such as `webgl-unavailable`.
   const guide = facts.guides.flatMap(({ pages }) => pages as Page[]).find(({ path }) => `${facts.base}${path}` === url.pathname)
-  const codes = guide ? [...(route.entry.body?.matchAll(/^\| `([a-z]+-[a-z-]+)` \|/gm) ?? [])].map(([, code]) => code!) : []
+  const codes = guide ? [...(route.entry.body?.matchAll(/^\| `([a-z]+-[a-z-]+)` +\|/gm) ?? [])].map(([, code]) => code!) : []
   if (guide) route.head.push(searchTag('subject', guide.label ?? guide.title))
   // In small letters, or Pagefind takes the parts of ChartOptions for names too.
   if (names.length || codes.length) route.head.push(searchTag('names', [...names, ...new Set(codes)].join(' ').toLowerCase()))

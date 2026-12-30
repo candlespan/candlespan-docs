@@ -17,7 +17,7 @@ export function entryPointsOf(readme: string): EntryPoint[] {
     const [, guide] = /\]\((docs\/[^)]+)\)/.exec(names!) ?? []
     const kilobytes = sizes!.split(',').map(Number)
     // One number for several names counts for each of them.
-    return [...names!.matchAll(/`(@candlespan\/[^`]+)`/g)].map(([, name], i) => ({ name: name!, ...(guide && { guide }), kilobytes: kilobytes[i] ?? kilobytes[0]!, about: about! }))
+    return [...names!.matchAll(/`(@candlespan\/[^`]+)`/g)].map(([, name], i) => ({ name: name!, ...(guide && { guide }), kilobytes: kilobytes[i] ?? kilobytes[0]!, about: about!.trim() }))
   })
 }
 

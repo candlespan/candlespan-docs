@@ -27,7 +27,8 @@ const FOLDER = 'examples/gallery'
 
 function headOf(name: string, read: (path: string) => string): { title: string; about: string } {
   const page = read(`${FOLDER}/${name}/index.html`)
-  const [title, about] = [/<title>(.*)<\/title>/, /<meta name="description" content="(.*)">/].map((pattern) => pattern.exec(page)?.[1])
+  // A long one goes over several lines.
+  const [title, about] = [/<title>([^<]*)<\/title>/, /<meta\s+name="description"\s+content="([^"]*)"/].map((pattern) => pattern.exec(page)?.[1]!.trim().replace(/\s+/g, ' '))
   if (!title || !about) throw new Error(`${name}/index.html has no title or no description`)
   return { title, about }
 }
