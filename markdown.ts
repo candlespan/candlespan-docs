@@ -75,9 +75,9 @@ export function withMarkdownLinks(text: string, paths: ReadonlySet<string>, site
   })
 }
 
-const LANGUAGES: Record<string, string> = { sh: 'Terminal', ts: 'TypeScript', tsx: 'TSX', html: 'HTML', css: 'CSS', json: 'JSON', vue: 'Vue', svelte: 'Svelte' }
+const LANGUAGES: Record<string, string> = { sh: 'Terminal', ts: 'TypeScript', tsx: 'TSX', html: 'HTML', css: 'CSS', json: 'JSON', vue: 'Vue', svelte: 'Svelte', md: 'Markdown' }
 
-/** Each block of code gets a name: that of its file when the line before it ends with ":" and names one, or that of its language. */
+/** Each block of code gets a name: that of its file when the text before it ends with ":" and names exactly one, or that of its language. */
 export function withNamedCode(text: string): string {
   let before = ''
   return text
@@ -87,7 +87,8 @@ export function withNamedCode(text: string): string {
       const [, language] = /^```(\w+)$/m.exec(part) ?? []
       if (!language) return part
       const said = before.trimEnd().split('\n\n').at(-1)!
-      const file = said.endsWith(':') ? [...said.matchAll(/`([\w./-]+\.(\w+))`/g)].filter(([, , ending]) => ending === language).at(-1)?.[1] : undefined
+      const files = said.endsWith(':') ? [...said.matchAll(/`([\w./-]+\.(\w+))`/g)].filter(([, , ending]) => ending === language) : []
+      const file = files.length === 1 ? files[0]![1] : undefined
       return part.replace(/^```\w+$/m, `\`\`\`${language} title="${file ?? LANGUAGES[language] ?? language}"`)
     })
     .join('')

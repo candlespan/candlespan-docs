@@ -182,6 +182,7 @@ test('a link to nothing stops the build, and code stays as it is', () => {
 
 test('a block of code has the name of its file or language', () => {
   expect(withNamedCode('The whole `src/main.ts`:\n\n```ts\na\n```\n\nSee `b.ts`.\n\n```ts\nb\n```\n')).toBe('The whole `src/main.ts`:\n\n```ts title="src/main.ts"\na\n```\n\nSee `b.ts`.\n\n```ts title="TypeScript"\nb\n```\n')
+  expect(withNamedCode('Into `AGENTS.md` or `CLAUDE.md`:\n\n```md\na\n```\n')).toContain('```md title="Markdown"')
 })
 
 const TABLE = '| Package | What you import | kB | |\n|---|---|---|---|\n| `@candlespan/core` | `@candlespan/core` | 60 | Candles |\n| | [`@candlespan/core/a`, `@candlespan/core/b`](docs/a.md#x) | 4, 5 | Two |\n| `@candlespan/feed` | [`@candlespan/feed`](docs/feed.md) | 9 | Prices |\n'
