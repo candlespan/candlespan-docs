@@ -84,6 +84,7 @@ test('an example as Markdown has every file that its code imports, at the place 
   const [first] = examplesOf(root, ORDER, read).map(withText)
   // The name of a block of code is for the site only.
   expect(exampleMarkdown(first!, '## Why\n\n```ts title="main.ts"\nlet a\n```\n')).toContain('\n\n## Why\n\n```ts\nlet a\n```\n\n## Install\n')
+  expect(exampleMarkdown(first!)).toContain(`\n## How it works\n\n${first!.story!.how}\n\n## Install\n`)
   const file = (code: string) => ({ name: 'a.ts', code })
   expect(packagesOf([file("import '@candlespan/toolbar/more'"), file("import x from '@candlespan/core/theme' // node_modules/@candlespan/scripts/dist")])).toEqual(['@candlespan/core', '@candlespan/toolbar'])
 })

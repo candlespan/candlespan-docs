@@ -43,9 +43,9 @@ the code of its examples at the tag. `npm run dev` has no older versions.
 in their name for a year, and tells search engines which page a Markdown file belongs to.
 
 The sitemap has the date since when the site shows the text of a page. It comes from the commits here
-that changed `library/`, so a build needs the whole history of both repositories.
+that changed `library/` or what this repository says on that page, so a build needs the whole history of both repositories.
 
-`indexnow.ts` can tell Bing and others which pages a deploy has changed. Nothing runs it yet.
+With `indexnow.ts` each deploy tells Bing and others which pages have changed. That fails without stopping the deploy.
 
 ## Pull requests
 

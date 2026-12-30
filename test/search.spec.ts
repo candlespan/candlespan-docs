@@ -13,6 +13,8 @@ async function search(page: Page, text: string) {
   await expect(dialog.getByText(new RegExp(`^\\d+ results? for ${text}$`))).toBeVisible()
   const titles = dialog.locator('.pagefind-ui__result-inner > .pagefind-ui__result-title a')
   await expect(titles.first()).toBeVisible()
+  // Each result loads by itself, and has no title until then.
+  await expect(dialog.locator('.pagefind-ui__result').filter({ hasNot: page.locator('.pagefind-ui__result-title a') })).toHaveCount(0)
   return { pages: await titles.evaluateAll((all) => all.map((each) => each.getAttribute('href')!)), part: (address: string) => dialog.locator(`a[href="${address}"]`) }
 }
 

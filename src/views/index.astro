@@ -34,7 +34,7 @@ const PARTS = [
 <StarlightPage
   frontmatter={{
     title: 'Candlespan',
-    description: 'Embed live financial charts in your web app with TypeScript and WebGL2. Bring your own prices, add indicators and drawing tools. Apache-2.0.',
+    description: 'Open source JavaScript and TypeScript library for live candlestick charts in React, Vue, Svelte, Angular or plain HTML. Indicators, drawing tools, alerts.',
     template: 'splash',
     head: [
       { tag: 'title', content: TITLE },
@@ -54,7 +54,7 @@ const PARTS = [
         <h1 id="_top">Candlestick charts <br /><em>for your data.</em></h1>
       </div>
       <div class="pitch">
-        <p>An open source TypeScript library for live WebGL2 charts. You supply the prices.</p>
+        <p>Candlespan is an open source JavaScript and TypeScript library for live financial charts, drawn with WebGL2. It works in React, Vue, Svelte, Angular or a plain web page. You supply the prices.</p>
         {facts.released && <Install />}
         <div class="actions">
           <a class="pill main" href="/docs/first-chart/">Build a chart <Icon name="next" /></a>
@@ -70,6 +70,7 @@ const PARTS = [
         <span class="tag">Quick start</span>
         <h2>Start with the core.</h2>
         <p>Give the chart a container with a height and a <a href="/docs/datafeed/">datafeed</a>. Each guide includes simulated prices.</p>
+        <p>Begin with <a href="/docs/javascript/">JavaScript</a>, <a href="/docs/first-chart/">TypeScript</a>, <a href="/docs/react/">React</a>, <a href="/docs/vue/">Vue</a>, <a href="/docs/svelte/">Svelte</a> or <a href="/docs/angular/">Angular</a>.</p>
         <p class="extra">Start with one-minute candles. The demo above adds volume, moving averages and drawing tools.</p>
       </div>
       <ChartStarters />
@@ -79,6 +80,7 @@ const PARTS = [
       <div class="copy">
         <span class="tag">Examples</span>
         <h2>Add what you need.</h2>
+        <p>The guides explain each part: <a href="/docs/indicators/">technical indicators</a>, <a href="/docs/drawings/">drawing tools</a>, <a href="/docs/alerts/">price alerts</a>, <a href="/docs/layouts/">saved layouts</a> and <a href="/docs/datafeed/">live market data</a>.</p>
         <a class="forward" href="/examples/">All {facts.examples.length} examples <Icon name="next" /></a>
       </div>
       <ul>

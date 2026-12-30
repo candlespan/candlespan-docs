@@ -27,7 +27,7 @@ function ofFrontPage({ address, version, repository }: Facts): object[] {
     { '@type': 'WebSite', '@id': `${url}#site`, name: NAME, url },
     {
       ...{ '@type': 'SoftwareSourceCode', '@id': `${url}#library`, name: NAME, url, version },
-      description: 'An open source TypeScript library for live financial charts.',
+      description: 'An open source JavaScript and TypeScript library for live candlestick charts, drawn with WebGL2. It works in React, Vue, Svelte, Angular or a plain web page.',
       codeRepository: repository,
       sameAs: NPM,
       programmingLanguage: 'TypeScript',

@@ -176,8 +176,12 @@ test('an example, its guide and its page of the API lead to each other', async (
   await main.locator('a[href="/examples/drawings/"]').click()
   await main.locator('a[href="/docs/drawings/"]').click()
   await expect(page).toHaveURL('/docs/drawings/')
-  await main.locator('a[href="/examples/drawings/"]').click()
-  await expect(page).toHaveURL('/examples/drawings/')
+  // The picture at the top, and the link at the end.
+  for (const name of [/Opens the running example/, 'Drawings']) {
+    await page.goto('/docs/drawings/')
+    await main.getByRole('link', { name, exact: true }).click()
+    await expect(page).toHaveURL('/examples/drawings/')
+  }
 })
 
 test('a declaration leads to its guide and to a type that it names, and the guide leads back', async ({ page }) => {

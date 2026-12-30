@@ -19,20 +19,32 @@ test('a page has the date since when the site shows its text, and not that of an
   }
   const read = (commit: string, path: string) => files[commit]![path] ?? (() => { throw new Error(`no ${path}`) })()
   const changed = (older: string, newer: string) => Object.keys(files[newer]!).filter((path) => files[older]![path] !== files[newer]![path])
+  // What this repository says itself: the entry of a page, and not the one below it.
+  const own: Record<string, [string, string][]> = {
+    'pages.ts': [['1', "readme('a', 'A')"], ['4', "readme('b', 'B')"], ['1', "guide('c', 'C')"]],
+    'example-stories.ts': [['1', '  draw: {'], ['5', "    try: 'Draw.',"], ['1', '  },'], ['6', '  other: {'], ['6', '  },']],
+  }
+  const dated = (file: string) => own[file] ?? []
   const pins = [{ commit: 'three', date: '3' }, { commit: 'two', date: '2' }, { commit: 'one', date: '1' }]
-  expect(lastChanges(subjectsOf(groups, examples), { pins, changed, read })).toEqual({ '/docs/a/': '2', '/docs/b/': '1', '/docs/c/': '2', '/examples/draw/': '3' })
+  expect(lastChanges(subjectsOf(groups, examples), { pins, changed, read, dated })).toEqual({ '/': '1', '/docs/a/': '2', '/docs/b/': '4', '/docs/c/': '2', '/examples/draw/': '5' })
+  own['src/articles/draw.md'] = [['7', 'More.']]
+  expect(lastChanges(subjectsOf(groups, examples), { pins, changed, read, dated })['/examples/draw/']).toBe('7')
   // Without the whole history nothing is said.
-  expect(lastChanges(subjectsOf(groups, examples), { pins: [], changed, read })).toEqual({})
+  expect(lastChanges(subjectsOf(groups, examples), { pins: [], changed, read, dated })).toEqual({})
 })
 
 test('the checkout has the whole history that the dates need, also where the site is deployed', () => {
-  expect(historyOf(fileURLToPath(new URL('..', import.meta.url))).pins.length).toBeGreaterThan(2)
+  const { pins, dated } = historyOf(fileURLToPath(new URL('..', import.meta.url)))
+  expect(pins.length).toBeGreaterThan(2)
+  expect(dated('README.md')[0]).toEqual([expect.stringMatching(/^\d{4}-.*Z$/), '# The website of Candlespan'])
+  expect(dated('no-such-file.md')).toEqual([])
 })
 
 test('the host keeps hashed files for a year, and names the page of each Markdown', () => {
   const text = headersText('https://us.example', ['v0.1.0'])
   for (const folder of ['/_astro/', '/v0.1.0/_astro/', '/examples/assets/']) expect(text).toContain(`${folder}*\n  Cache-Control: public, max-age=31536000, immutable\n`)
   expect(text).toContain('/*/index.md\n  Link: <https://us.example/:splat/>; rel="canonical"\n')
+  expect(text).toContain('/examples/script-editor/candlespan-monaco/*\n  X-Robots-Tag: noindex\n')
   expect(headersText('', [])).not.toContain('canonical')
 })
 

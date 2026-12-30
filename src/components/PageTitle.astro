@@ -2,6 +2,7 @@
 import facts from '../facts.json'
 import ChartFrame from './ChartFrame.astro'
 import Icon from './Icon.astro'
+import Shot from './Shot.astro'
 import Versions from './Versions.astro'
 import { addressIn, type Page } from '../../pages.ts'
 import { isApi } from '../route.ts'
@@ -44,3 +45,5 @@ const [href, start] = isApi(Astro.url.pathname) ? [`${facts.base}/api/`, 'API re
     </>
   )
 }
+{/* So does the example that this was taken of. */}
+{page?.picture && !facts.base && <a class="taken not-content" href={`/examples/${page.picture.example}/`}><Shot name={page.picture.name} alt={`${page.picture.alt} Opens the running example.`} /></a>}

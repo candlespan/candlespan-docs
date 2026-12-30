@@ -66,6 +66,14 @@ own.add({ tool: 'horizontal-line', points: [{ time: top.time, price: top.high }]
 for (const name of ['Volume', 'Swing', 'Morning']) store.create(name)`,
   },
   { name: 'several-charts', size: [1000, 578], example: 'several-charts', change: withLook },
+  // At the top of a guide.
+  ...['volume-studies', 'compare', 'chart-types', 'price-scale', 'events', 'market-info', 'settings'].map((name): Picture => ({ name, size: PART, example: name, change: withLook })),
+  {
+    ...{ name: 'alerts', size: PART, example: 'alerts' },
+    change: (code) => `${replaced(withLook(code), 'createChart(document', 'const chart = createChart(document')}
+while (chart.modules.alerts?.now.status !== 'ready') await new Promise((resolve) => setTimeout(resolve, 20))
+await chart.modules.alerts.add({ symbolId: 'ACME', price: 102.5 })`,
+  },
   SOCIAL,
 ]
 const [only] = process.argv.slice(2)
