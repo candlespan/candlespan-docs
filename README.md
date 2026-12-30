@@ -23,9 +23,11 @@ npm run pictures  # after a change of the look: new pictures of the charts. "-- 
 
 ## A new version of the library
 
+The workflow "Release" of the library does all of this in a pull request that merges itself, and then the site goes online.
+By hand:
+
 ```sh
-git -C library fetch --tags && git -C library checkout v0.1.1
-# In release.ts: put the version before it, 'v0.1.0', at the beginning of OLDER_VERSIONS
+node raise.ts v0.1.1 # checks out the tag in library/, and puts the version before it in OLDER_VERSIONS of release.ts
 npm run library && npm run build && npm test && npm run test:site
 git add library release.ts && git commit -m "Candlespan 0.1.1"
 ```
@@ -51,8 +53,8 @@ With `indexnow.ts` each deploy tells Bing and others which pages have changed. T
 ## Pull requests
 
 The check **CI ok** is green when the build, `npm test` and `npm run test:site` in each browser are, no
-new package has a known security hole, and `.github/` has no mistake. The maintainer puts the site online from
-`main` with the workflow "Deploy", which runs all of that again first.
+new package has a known security hole, and `.github/` has no mistake. The workflow "Deploy" puts the site online
+from `main`, after it has run all of that again. It starts when `release.ts` has changed, and the maintainer can start it by hand.
 
 ## Something is wrong or missing
 
