@@ -6,20 +6,21 @@ import { ANALYTICS, CONTACT } from '../../release.ts'
 <StarlightPage frontmatter={{ title: 'Privacy', description: 'What candlespan.com stores in your browser, what Google gets, and how to take a yes back.', template: 'splash' }}>
   <div class="not-content examples prose">
     <h1 id="_top">Privacy</h1>
-    <p class="lead">This page is about the website. The Candlespan library itself has no tracking.</p>
+    <p class="lead">This page is about the website. The Candlespan library itself has no tracking. Last changed on 30 December 2026.</p>
     <h2>Who is responsible</h2>
     <p>{CONTACT.name}, <a href={`mailto:${CONTACT.mail}`}>{CONTACT.mail}</a>. Write there about anything on this page.</p>
     <h2>When you open a page</h2>
-    <p>The company that hosts the site gets your IP address, the address of the page and the name of your browser, because it cannot send a page without them. It uses them to deliver the site and to protect it from attacks. The legal basis is our legitimate interest in a site that works (Art. 6(1)(f) GDPR).</p>
+    <p>Cloudflare, Inc. hosts the site. It gets your IP address, the address of the page and the name of your browser, because it cannot send a page without them. It uses them to deliver the site and to protect it from attacks. The legal basis is our legitimate interest in a site that works (Art. 6(1)(f) GDPR).</p>
+    <p>We keep no logs of our own. Cloudflare keeps the data for as long as it needs it for these purposes. Data can also go to the USA, where Cloudflare takes part in the EU-US Data Privacy Framework. <a href="https://www.cloudflare.com/privacypolicy/">What Cloudflare does with the data</a></p>
     <h2>In your browser</h2>
-    <p>The site keeps your answer about cookies, the look that you choose, and what you save in an example, such as a layout or a drawing. All of this stays in your browser. It goes away when you clear the data of the site.</p>
+    <p>The site keeps your answer about cookies, the look that you choose, and what you save in an example, such as a layout or a drawing. Until you close the tab, it also remembers which parts of the menu are open and how far the menu is scrolled. All of this stays in your browser. It goes away when you clear the data of the site.</p>
     {
       ANALYTICS && (
         <>
           <h2>Google Analytics, only after a yes</h2>
-          <p>Every page loads the file of Google Tag Manager, so Google gets your IP address and the name of your browser. That file does nothing until you say yes: it sets no cookie and counts nothing. With your consent (Art. 6(1)(a) GDPR) it then starts Google Analytics.</p>
+          <p>Until you say yes, no page asks Google for anything. With your consent (Art. 6(1)(a) GDPR) the site loads Google Tag Manager, which starts Google Analytics.</p>
           <ul>
-            <li>Google gets the pages that you open, how far you scroll, the links and files that you press, the page that you came from, your browser, device and language, and a random number for your browser. From your IP address it works out roughly where you are.</li>
+            <li>Google gets your IP address, the pages that you open, how far you scroll, the links and files that you press, whether you open an example in StackBlitz, the page that you came from, your browser, device and language, and a random number for your browser. From the IP address it works out roughly where you are.</li>
             <li>We use it to see which pages people read and where they get stuck. Data for advertising is switched off.</li>
             <li>The cookies are called <code>_ga</code> and <code>_ga_…</code> and stay for up to two years. Google deletes the data about single visitors after 14 months at the latest.</li>
             <li>Google Ireland Limited works on this for us. Data can also go to Google LLC in the USA, which takes part in the EU-US Data Privacy Framework. <a href="https://policies.google.com/technologies/partner-sites">What Google does with the data</a></li>

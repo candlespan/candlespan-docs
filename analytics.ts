@@ -1,7 +1,7 @@
-// Google's snippet for the head of every page. Its container is there from the start, and it stays idle until somebody has said yes: then `startCounting` runs.
+// What the head of every page has for Google Analytics. Nothing is asked of Google until somebody has said yes: then `startCounting` loads its container.
 import { ANALYTICS } from './release.ts'
 
-/** The one file of somebody else that a page loads. Empty without an ID. */
+/** The one file of somebody else that a page loads, and only after a yes. Empty without an ID. */
 export const CONTAINER = ANALYTICS && `https://www.googletagmanager.com/gtm.js?id=${ANALYTICS}`
 
 export const KEY = 'candlespan-analytics'
@@ -22,6 +22,10 @@ gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', 
 function startCounting() {
   gtag('consent', 'update', { analytics_storage: 'granted' });
   gtag('js', new Date());
+  var script = document.createElement('script');
+  script.async = true;
+  script.src = '${CONTAINER}';
+  document.head.append(script);
 }
 try {
   var kept = (localStorage.getItem('${KEY}') || '').split(' ');
@@ -30,10 +34,4 @@ try {
 if (window.counting === 'yes') startCounting();
 `
 
-export const analyticsHead = () =>
-  CONTAINER
-    ? [
-        { tag: 'script' as const, content: SNIPPET },
-        { tag: 'script' as const, attrs: { async: true, src: CONTAINER } },
-      ]
-    : []
+export const analyticsHead = () => (CONTAINER ? [{ tag: 'script' as const, content: SNIPPET }] : [])
