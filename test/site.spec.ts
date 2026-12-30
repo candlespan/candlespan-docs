@@ -62,16 +62,10 @@ test('the market sleeps out of sight, and the bars that it missed are there afte
   await expect(frame(page).getByText('Not live')).toHaveCount(0)
 })
 
-test('without WebGL2 the picture stays, and the page says why', async ({ page }) => {
-  await page.addInitScript(() => {
-    for (const canvas of [HTMLCanvasElement.prototype, globalThis.OffscreenCanvas?.prototype]) {
-      if (!canvas) continue
-      const get = canvas.getContext as (...all: unknown[]) => unknown
-      Object.assign(canvas, { getContext(this: unknown, kind: string, ...others: unknown[]) { return kind === 'webgl2' ? null : get.call(this, kind, ...others) } })
-    }
-  })
+test('when the chart does not load the picture stays, and the page says why', async ({ page }) => {
+  await page.route(/\/_astro\/landing\.[^/]+\.js$/, (route) => route.abort())
   await page.goto('/')
-  await expect(page.getByText('The interactive chart needs WebGL2.')).toBeVisible()
+  await expect(page.getByText('The interactive chart could not be loaded.')).toBeVisible()
   await expect(picture(page)).toHaveCount(1)
   await expect(page.getByText('Drag to pan')).toBeHidden()
   await expect(page.locator('[data-chart-type]:visible')).toHaveCount(0)

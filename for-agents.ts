@@ -50,7 +50,7 @@ export function llmsText({ address, version, repository, guides, api, examples, 
   const isLanguage = ({ path }: { path: string }) => path.includes('/i18n/')
   return `# Candlespan
 
-> An open-source JavaScript and TypeScript library for live candlestick charts in web apps. It draws with WebGL2, works in React, Vue, Svelte, Angular, any other framework or a plain web page, and shows the prices that your datafeed gives it.
+> An open-source JavaScript and TypeScript library for live candlestick charts in web apps. It draws with WebGL2, and on a 2D canvas in a browser without it, works in React, Vue, Svelte, Angular, any other framework or a plain web page, and shows the prices that your datafeed gives it.
 
 - Version: ${version}. All packages have the same version, so install and update them together.
 - Install: \`npm install @candlespan/core\`, and the packages of the modules that you use.
@@ -62,7 +62,6 @@ ${older.length ? `- Older versions: ${older.map((tag) => `[${tag.slice(1)}](${ad
 Limits:
 
 - This is an early version. 0.1.x only fixes and adds, and 0.2 may change names and options.
-- The browser needs WebGL2. There is no Canvas 2D fallback.
 - The library has no prices. You write a datafeed of three functions.
 - The element of the chart needs a height, and the times of bars are in milliseconds UTC.
 - Scripts of traders are experimental, and nobody outside of the project has audited their sandbox. The API for modules of your own is experimental too.

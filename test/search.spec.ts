@@ -23,7 +23,7 @@ for (const [name, first, part] of [
   ['createChart', ['/api/core/'], '/api/core/#createChart'],
   // The guide has this name too.
   ['Datafeed', ['/docs/datafeed/', '/api/core/'], '/api/core/#Datafeed'],
-  ['webgl-unavailable', ['/docs/options/', '/docs/datafeed/'], '/docs/options/#errors'],
+  ['webgl-unavailable', ['/docs/options/'], '/docs/options/#errors'],
   ['invalid-data', ['/docs/options/', '/docs/datafeed/'], '/docs/options/#errors'],
 ] as const) {
   test(`search: ${name} leads to what explains it`, async ({ page }) => {

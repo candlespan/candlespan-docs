@@ -31,10 +31,10 @@ async function open(frame: HTMLElement): Promise<void> {
 
   const box = frame.querySelector<HTMLElement>('.chart')!
   let demo!: Demo
-  const seen = new Promise<void>((resolve, reject) => {
+  const seen = new Promise<void>((resolve) => {
     demo = start(box, look(), {
       onReadout: (readout) => readout && resolve(),
-      onError: (error) => (error.code === 'webgl-unavailable' ? reject(error) : console.error(error)),
+      onError: (error) => console.error(error),
     })
   })
   const { ready, setLook, go, stop, end } = demo
@@ -63,8 +63,7 @@ async function open(frame: HTMLElement): Promise<void> {
 
 for (const frame of document.querySelectorAll<HTMLElement>('[data-demo]')) {
   open(frame).catch((error: unknown) => {
-    const isWebGl = (error as { code?: string }).code === 'webgl-unavailable'
-    frame.querySelector('.failed')!.textContent = `Chart preview. ${isWebGl ? 'The interactive chart needs WebGL2.' : 'The interactive chart could not be loaded.'}`
+    frame.querySelector('.failed')!.textContent = 'Chart preview. The interactive chart could not be loaded.'
     frame.dataset.state = 'picture'
     console.warn(error)
   })
