@@ -143,7 +143,7 @@ const GROUPS: readonly { readonly label: string; readonly pages: readonly Entry[
     pages: [
       guide('alternatives', 'TradingView charting library alternatives', 'An open source alternative to Advanced Charts and Lightweight Charts: licenses, sizes, indicators and drawing tools side by side, and which one fits.', 'Alternatives'),
       readme('packages', 'Packages', 'Chart packages and their bundle sizes', 'What each package of Candlespan has, what a page imports from it, and how many kB that adds, minified and gzipped.'),
-      readme('browsers', 'Browsers', 'Browser support and WebGL2', 'The oldest versions of Chrome, Edge, Firefox and Safari that have what the chart needs. WebGL2 is required.'),
+      readme('browsers', 'Browsers', 'Browser support and WebGL2', 'The oldest versions of Chrome, Edge, Firefox and Safari that have what the chart needs, and how it is drawn in a browser without WebGL2.'),
       guide('performance', 'WebGL chart performance with 100,000 bars', 'See measured frame times for candlestick charts, indicators, live updates and multiple charts in Chromium and Firefox, including test conditions.'),
       { path: '/security/', from: 'SECURITY.md', title: 'Security', heading: 'Report a security problem in private', description: 'How to report a vulnerability in the Candlespan chart library in private, what to say, and which versions get a fix.' },
       { path: '/licence/', from: 'LICENSE', title: 'Licence', heading: 'Apache License 2.0', description: 'The whole text of the Apache License 2.0, under which the Candlespan chart library is.' },
