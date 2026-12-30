@@ -47,6 +47,12 @@ that changed `library/`, so a build needs the whole history of both repositories
 
 `indexnow.ts` can tell Bing and others which pages a deploy has changed. Nothing runs it yet.
 
+## Pull requests
+
+The check **CI ok** is green when the build, `npm test` and `npm run test:site` in each browser are, no
+new package has a known security hole, and `.github/` has no mistake. The maintainer puts the site online from
+`main` with the workflow "Deploy", which runs all of that again first.
+
 ## Something is wrong or missing
 
 Tell us at [candlespan/candlespan](https://github.com/candlespan/candlespan/issues), also about

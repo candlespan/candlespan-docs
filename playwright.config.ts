@@ -9,6 +9,10 @@ export default defineConfig({
   timeout: 60_000,
   // The first chart takes long without a graphics card.
   expect: { timeout: 20_000 },
+  // A forgotten `test.only` would leave out all other tests and be green.
+  forbidOnly: !!process.env.CI,
+  // On GitHub the logs need a login, and annotations do not: they name each test that failed.
+  reporter: process.env.GITHUB_ACTIONS ? [['dot'], ['github']] : undefined,
   use: { baseURL: url },
   projects: [
     { name: 'chromium', use: devices['Desktop Chrome'] },
