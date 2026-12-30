@@ -55,6 +55,7 @@ const GROUPS: readonly { readonly label: string; readonly pages: readonly Entry[
       },
       guide('using-modules', 'Add volume, indicators and tools to a chart', 'Put volume, indicators and other modules on a candlestick chart, load them later, call them from your page, and see what happens when one fails.'),
       guide('embedding', 'Embed a candlestick chart in any web page', 'The height of the chart, hidden tabs, iframes, shadow roots and native apps, a page without a bundler, and a strict Content Security Policy.', 'Embedding'),
+      guide('coding-agents', 'Use Candlespan with a coding agent', 'A text for the AGENTS.md of your project, so that Claude Code, Codex or Cursor reads the guides of the version that you have installed.', 'Coding agents'),
     ],
   },
   {

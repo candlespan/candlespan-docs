@@ -32,7 +32,7 @@ The chart knows nothing of your socket. These four things are yours:
 
 The history has one duty: **return the open candle too, and nothing from a cache.** If an old page ends exactly with the last candle on the chart, a quiet market looks the same. The chart has to believe it, and shows an old price as live.
 
-[Copy the WebSocket adapter](https://github.com/candlespan/candlespan/blob/v0.1.1/examples/websocket/datafeed.ts) if you start from nothing. It is one file. It waits for a `ready` message of the server, gives up a connection after 15 seconds of silence, and opens a new one after 1 second, then 2, 4 and up to 30.
+[Copy the WebSocket adapter](https://github.com/candlespan/candlespan/blob/main/examples/websocket/datafeed.ts) if you start from nothing. It is one file. It waits for a `ready` message of the server, gives up a connection after 15 seconds of silence, and opens a new one after 1 second, then 2, 4 and up to 30.
 
 ## When the history fails as well
 
