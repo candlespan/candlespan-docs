@@ -16,7 +16,9 @@ export default defineConfig({
   use: { baseURL: url },
   projects: [
     { name: 'chromium', use: devices['Desktop Chrome'] },
-    { name: 'firefox', use: devices['Desktop Firefox'] },
+    // Firefox on Linux tests the driver once as it starts, and has no WebGL 2 until it ends when that takes some seconds, as on a
+    // busy machine.
+    { name: 'firefox', use: { ...devices['Desktop Firefox'], launchOptions: { firefoxUserPrefs: { 'webgl.force-enabled': true } } } },
     { name: 'webkit', use: devices['Desktop Safari'] },
   ],
   webServer: { command: 'node test/serve.ts 5192', url, timeout: 30_000 },
