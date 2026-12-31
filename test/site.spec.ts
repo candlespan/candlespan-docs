@@ -14,6 +14,8 @@ const PHONE = { width: 390, height: 844 }
 const frame = (page: Page) => page.locator('[data-demo]')
 const running = (page: Page) => expect(frame(page)).toHaveAttribute('data-state', 'running')
 const picture = (page: Page) => frame(page).locator('.shot:visible')
+/** How far the page has moved by itself. Only Chromium tells. */
+const shiftOf = (page: Page) => page.evaluate(() => new Promise<number>((resolve) => new PerformanceObserver((list) => resolve(list.getEntries().reduce((sum, each) => sum + (each as unknown as { value: number }).value, 0))).observe({ type: 'layout-shift', buffered: true }) ?? setTimeout(() => resolve(0), 500)))
 
 // The tests do not ask Google for its file.
 test.beforeEach(({ context }) => context.route(/google/, (route) => route.fulfill({ contentType: 'text/javascript', body: '' })))
@@ -38,8 +40,7 @@ test('the chart comes in place of its picture, with a price, and nothing moves',
   expect(await frame(page).boundingBox()).toEqual(before)
   expect(wrong).toEqual([])
   if (browserName !== 'chromium') return
-  const shift = await page.evaluate(() => new Promise<number>((resolve) => new PerformanceObserver((list) => resolve(list.getEntries().reduce((sum, each) => sum + (each as unknown as { value: number }).value, 0))).observe({ type: 'layout-shift', buffered: true }) ?? setTimeout(() => resolve(0), 500)))
-  expect(shift).toBeLessThan(0.02)
+  expect(await shiftOf(page)).toBeLessThan(0.02)
 })
 
 test('the market sleeps out of sight, and the bars that it missed are there afterwards', async ({ page }) => {
@@ -62,13 +63,34 @@ test('the market sleeps out of sight, and the bars that it missed are there afte
   await expect(frame(page).getByText('Not live')).toHaveCount(0)
 })
 
-test('when the chart does not load the picture stays, and the page says why', async ({ page }) => {
+test('when the chart does not load the picture stays, the page says why, and nothing moves', async ({ page, browserName }) => {
   await page.route(/\/_astro\/landing\.[^/]+\.js$/, (route) => route.abort())
   await page.goto('/')
   await expect(page.getByText('The interactive chart could not be loaded.')).toBeVisible()
   await expect(picture(page)).toHaveCount(1)
   await expect(page.getByText('Drag to pan')).toBeHidden()
   await expect(page.locator('[data-chart-type]:visible')).toHaveCount(0)
+  if (browserName === 'chromium') expect(await shiftOf(page)).toBeLessThan(0.02)
+})
+
+test('the page asks early for the picture that it shows, for the look and the size', async ({ page, browserName }) => {
+  // The chart would take the place of the picture, at times before the first look.
+  await page.route(/\/_astro\/landing\.[^/]+\.js$/, (route) => route.abort())
+  const early = page.locator('link[rel=preload][as=image]')
+  for (const colorScheme of ['light', 'dark'] as const) {
+    for (const [size, name] of [[PHONE, `landing-small-${colorScheme}`], [{ width: 1280, height: 720 }, `landing-${colorScheme}`]] as const) {
+      await page.emulateMedia({ colorScheme })
+      await page.setViewportSize(size)
+      await page.goto('/')
+      const shown = picture(page).locator('img')
+      await expect(shown).toHaveJSProperty('complete', true)
+      const file = new URL(await shown.evaluate((image: HTMLImageElement) => image.currentSrc)).pathname
+      expect(file).toContain(`/${name}.`)
+      // Safari would load it twice.
+      if (browserName === 'webkit') await expect(early).toHaveCount(0)
+      else await expect(early).toHaveAttribute('href', file)
+    }
+  }
 })
 
 test.describe('without JavaScript', () => {
