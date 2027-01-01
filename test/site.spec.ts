@@ -274,6 +274,15 @@ test('an address without a page leads on', async ({ page }) => {
   await expect(page).toHaveURL(/\/docs\/$/)
 })
 
+test('the links of the menu, the footer and the demo are large enough to tap', async ({ page }) => {
+  await page.goto('/')
+  for (const size of [page.viewportSize()!, PHONE]) {
+    await page.setViewportSize(size)
+    const small = await page.locator('.global a:visible, .foot :is(a, button):visible, figcaption .forward:visible').evaluateAll((all) => all.map((each) => ({ name: each.textContent, box: each.getBoundingClientRect() })).filter(({ box }) => box.width < 24 || box.height < 24).map(({ name }) => name))
+    expect(small, `${size.width} px`).toEqual([])
+  }
+})
+
 test('security.txt says where to report a vulnerability, and is not out of date', async ({ request }) => {
   const answer = await request.get('/.well-known/security.txt')
   expect(answer.status()).toBe(200)
