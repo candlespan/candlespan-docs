@@ -32,7 +32,8 @@ export default defineConfig({
   base: BASE || '/',
   outDir: `./dist${BASE}`,
   // An older version begins with its guides. The other pages of the site are only there once.
-  redirects: OLDER ? { '/': `${BASE}/docs/` } : {},
+  // The changelog of 0.1.7, also in its package, has the address of that guide by the name of its file.
+  redirects: OLDER ? { '/': `${BASE}/docs/` } : { '/docs/tradingview/': '/docs/feed-adapter/' },
   publicDir: '.public',
   trailingSlash: 'always',
   devToolbar: { enabled: false },

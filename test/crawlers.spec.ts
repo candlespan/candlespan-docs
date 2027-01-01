@@ -33,8 +33,8 @@ test('every page with a Markdown says where it is, and no page is longer than wh
 test('every page and its Markdown tell an agent about the search, and only the newest version speaks of Markdown', () => {
   test.skip(!ADDRESS, 'has no address')
   const escaped = SEARCH.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-  // An example that runs in a frame is no page of the site, and the root of an older version only leads on.
-  const pages = globSync('**/*.html', { cwd: DIST }).map((path) => path.replaceAll('\\', '/')).filter((path) => !/\/run\/|script-editor\/(sandbox|candlespan-monaco)|^v[\d.]+\/index\.html$/.test(path))
+  // An example that runs in a frame is no page of the site, and the root of an older version and docs/tradingview/ only lead on.
+  const pages = globSync('**/*.html', { cwd: DIST }).map((path) => path.replaceAll('\\', '/')).filter((path) => !/\/run\/|script-editor\/(sandbox|candlespan-monaco)|^v[\d.]+\/index\.html$|^docs\/tradingview\//.test(path))
   expect(pages.length).toBeGreaterThan(300)
   for (const path of pages) {
     const html = read(path)
