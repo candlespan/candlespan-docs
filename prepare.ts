@@ -145,6 +145,8 @@ async function writeRest(): Promise<object> {
   const [coreSize] = await Promise.all([sizeOfCore(), writeExamples()])
   // Without an address the pages say "noindex", and a search engine has to be able to read that.
   write(`${PUBLIC}/robots.txt`, `User-agent: *\nAllow: /\n${ADDRESS && `Sitemap: ${new URL('/sitemap-index.xml', ADDRESS)}\n`}`)
+  // shortcut: a year after the last deploy it is out of date, and then any deploy makes it new.
+  write(`${PUBLIC}/.well-known/security.txt`, `Contact: ${repository}/security/advisories/new\nExpires: ${new Date(Date.now() + 364 * 86_400_000).toISOString()}\nPreferred-Languages: en, pl\nPolicy: ${repository}/blob/main/SECURITY.md\n`)
   write(`${PUBLIC}/_headers`, headersText(ADDRESS, OLDER_VERSIONS))
   write(`${PUBLIC}/${KEY}.txt`, KEY)
   copyFileSync(join(LIBRARY, 'LICENSE'), at(`${PUBLIC}/LICENSE.txt`))
