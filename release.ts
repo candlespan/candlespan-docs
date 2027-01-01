@@ -7,7 +7,7 @@ export const ADDRESS: string = 'https://candlespan.com'
 export const RELEASED: boolean = true
 
 /** The tags of older versions that keep their pages, the latest first. Each is built anew from its tag, and stands at '/v0.1.0/'. */
-export const OLDER_VERSIONS: readonly string[] = ['v0.1.4', 'v0.1.3', 'v0.1.2', 'v0.1.1', 'v0.1.0']
+export const OLDER_VERSIONS: readonly string[] = ['v0.1.5', 'v0.1.4', 'v0.1.3', 'v0.1.2', 'v0.1.1', 'v0.1.0']
 
 /** All packages of the library. */
 export const NPM = 'https://www.npmjs.com/org/candlespan'
