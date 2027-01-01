@@ -35,6 +35,8 @@ body > header { border-bottom: 1px solid var(--line); }
 .global { gap: 30px; }
 .global, .foot { color: var(--secondary); font-size: 14px; font-weight: 500; }
 .global [aria-current] { color: var(--ink); }
+/* Large enough to tap. */
+.global a, .foot :is(a, button), figcaption .forward { min-width: 24px; line-height: 24px; }
 .tools { margin-left: auto; gap: 14px; }
 .round { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 100px; }
 .round:hover { background: var(--key); }
