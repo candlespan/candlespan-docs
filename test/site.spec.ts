@@ -274,6 +274,30 @@ test('an address without a page leads on', async ({ page }) => {
   await expect(page).toHaveURL(/\/docs\/$/)
 })
 
+test('the links of the menu, the footer and the demo are large enough to tap', async ({ page }) => {
+  await page.goto('/')
+  for (const size of [page.viewportSize()!, PHONE]) {
+    await page.setViewportSize(size)
+    const small = await page.locator('.global a:visible, .foot :is(a, button):visible, figcaption .forward:visible').evaluateAll((all) => all.map((each) => ({ name: each.textContent, box: each.getBoundingClientRect() })).filter(({ box }) => box.width < 24 || box.height < 24).map(({ name }) => name))
+    expect(small, `${size.width} px`).toEqual([])
+  }
+})
+
+test('security.txt says where to report a vulnerability, and is not out of date', async ({ request }) => {
+  const answer = await request.get('/.well-known/security.txt')
+  expect(answer.status()).toBe(200)
+  const text = await answer.text()
+  expect(text).toContain('Contact: https://github.com/candlespan/candlespan/security/advisories/new\n')
+  const days = (Date.parse(/^Expires: (.+)$/m.exec(text)![1]!) - Date.now()) / 86_400_000
+  expect(days).toBeGreaterThan(0)
+  expect(days).toBeLessThan(365)
+})
+
+test('the address in the changelog of 0.1.7 leads to the guide of TradingView-style datafeeds', async ({ page }) => {
+  await page.goto('/docs/tradingview/')
+  await expect(page).toHaveURL(/\/docs\/feed-adapter\/$/)
+})
+
 test('search engines find the site only at its own address', async ({ page, request }) => {
   const robots = await (await request.get('/robots.txt')).text()
   const sitemap = (await request.get('/sitemap-index.xml')).status()
@@ -336,7 +360,7 @@ test('each kind of page says what it is to a search engine and to a site that li
 
 test('every page has a title and a description of its own', () => {
   const folder = join(import.meta.dirname, '../dist')
-  const files = globSync('**/index.html', { cwd: folder }).filter((file) => !/^v\d|\/run\/|candlespan-monaco/.test(file))
+  const files = globSync('**/index.html', { cwd: folder }).filter((file) => !/^v\d|\/run\/|candlespan-monaco|^docs\/tradingview\//.test(file))
   expect(files.length).toBeGreaterThan(100)
   const texts = files.map((file) => {
     const html = readFileSync(join(folder, file), 'utf8')

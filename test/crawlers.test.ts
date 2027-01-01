@@ -48,6 +48,7 @@ test('the host keeps hashed files for a year, and names the page of each Markdow
   expect(text).toContain('/examples/script-editor/candlespan-monaco/*\n  X-Robots-Tag: noindex\n')
   expect(text).toContain(`/*\n  Link: <${ENDPOINT}>; rel="search"; type="text/plain"; title="Search us.example"\n`)
   expect(headersText('', [])).not.toContain('Link:')
+  for (const address of ['https://us.example', '']) expect(headersText(address, [])).toMatch(/^\/\*\n(  Link: .+\n)?  Strict-Transport-Security: max-age=31536000\n  X-Frame-Options: SAMEORIGIN\n$/m)
 })
 
 test('only the pages of translations are left out of a search', () => {
