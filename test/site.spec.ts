@@ -274,6 +274,16 @@ test('an address without a page leads on', async ({ page }) => {
   await expect(page).toHaveURL(/\/docs\/$/)
 })
 
+test('security.txt says where to report a vulnerability, and is not out of date', async ({ request }) => {
+  const answer = await request.get('/.well-known/security.txt')
+  expect(answer.status()).toBe(200)
+  const text = await answer.text()
+  expect(text).toContain('Contact: https://github.com/candlespan/candlespan/security/advisories/new\n')
+  const days = (Date.parse(/^Expires: (.+)$/m.exec(text)![1]!) - Date.now()) / 86_400_000
+  expect(days).toBeGreaterThan(0)
+  expect(days).toBeLessThan(365)
+})
+
 test('search engines find the site only at its own address', async ({ page, request }) => {
   const robots = await (await request.get('/robots.txt')).text()
   const sitemap = (await request.get('/sitemap-index.xml')).status()
