@@ -306,7 +306,7 @@ test('search engines find the site only at its own address', async ({ page, requ
   if (ADDRESS) {
     await expect(hidden).toHaveCount(0)
     await expect(canonical).toHaveAttribute('href', `${ADDRESS}/docs/react/`)
-    expect([robots, sitemap]).toEqual([`User-agent: *\nAllow: /\nSitemap: ${ADDRESS}/sitemap-index.xml\n`, 200])
+    expect([robots, sitemap]).toEqual([`User-agent: *\n${OLDER_VERSIONS.map((tag) => `Disallow: /${tag}/\n`).join('')}Allow: /\nSitemap: ${ADDRESS}/sitemap-index.xml\n`, 200])
   } else {
     await expect(hidden).toHaveCount(1)
     await expect(canonical).toHaveCount(0)
