@@ -317,7 +317,7 @@ test('search engines find the site only at its own address', async ({ page, requ
 })
 
 const DESCRIBED = [
-  ['/', 'Candlespan · Open source stock and trading chart library', 'Trading charts for your data.', undefined],
+  ['/', 'Candlespan · Open source WebGL candlestick & stock charts', 'Trading charts for your data.', undefined],
   ['/docs/', 'Candlestick chart documentation · Candlespan', 'Candlestick chart documentation', undefined],
   ['/docs/drawings/', 'Candlestick chart drawing tools · Candlespan', 'Candlestick chart drawing tools', ['Docs', 'Drawings']],
   ['/docs/packages/', 'Chart packages and their bundle sizes · Candlespan', 'Chart packages and their bundle sizes', ['Docs', 'Packages']],
