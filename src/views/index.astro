@@ -14,7 +14,7 @@ import smallLight from '../pictures/landing-small-light.webp'
 import '../styles/landing.css'
 
 // The name of the site stands first here, and last on all other pages.
-const TITLE = 'Candlespan · Open source stock and trading chart library'
+const TITLE = 'Candlespan · Open source WebGL candlestick & stock charts'
 // The largest thing on the page, and `lazy` asks for it only after the styles. Not in Safari: with `lazy` it loads a preloaded picture twice.
 const PICTURES = JSON.stringify([[dark.src, smallDark.src], [light.src, smallLight.src]])
 const PRELOAD = `/Apple/.test(navigator.vendor) || document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', href: ${PICTURES}[+matchMedia('(prefers-color-scheme: light)').matches][+matchMedia('(max-width: 620px)').matches] }))`
